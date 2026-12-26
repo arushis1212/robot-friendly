@@ -1,0 +1,108 @@
+Robot-friendly simulation checks, Blender 5.2.1 LTS
+See parts/source/rerun.md for the commands.
+
+Original wall check, before correcting the starting geometry
+The towel blocks at 0 and 225 degrees exceeded the 0.50 mm limit.
+WALL towel 50 deg, friction 1.33, should slide False, facing 0: moved 0.55 mm
+WALL towel 50 deg, friction 1.33, should slide False, facing 100: moved 0.43 mm
+WALL towel 50 deg, friction 1.33, should slide False, facing 225: moved 0.55 mm
+WALL towel 50 deg, friction 1.07, should slide True, facing 0: moved 9.78 mm
+WALL towel 50 deg, friction 1.07, should slide True, facing 100: moved 9.75 mm
+WALL towel 50 deg, friction 1.07, should slide True, facing 225: moved 9.78 mm
+WALL handle 45 deg, friction 1.11, should slide False, facing 0: moved 0.27 mm
+WALL handle 45 deg, friction 1.11, should slide False, facing 100: moved 0.22 mm
+WALL handle 45 deg, friction 1.11, should slide False, facing 225: moved 0.23 mm
+WALL handle 45 deg, friction 0.90, should slide True, facing 0: moved 9.77 mm
+WALL handle 45 deg, friction 0.90, should slide True, facing 100: moved 9.79 mm
+WALL handle 45 deg, friction 0.90, should slide True, facing 225: moved 9.86 mm
+
+Corrected check, wall blocks placed 0.001 mm above first contact
+The slope check passed.
+
+- 48 blocks on plain slopes, at three frictions and four facings. On slopes 1 or 2 degrees too gentle, no block moved more than 0.02 mm in one second. On slopes 1 or 2 degrees too steep, the shortest slide was 52.86 mm. The distances give a maximum friction error of 0.0104.
+- 12 small blocks on the simulated dish walls. With slightly too much friction to slide, the largest movement was 0.018 mm in 0.15 seconds. With slightly too little, the shortest slide was 6.90 mm.
+
+SLOPE friction 0.20, -2 deg, facing 0: slope 9.3, moved 0.00 mm, friction felt 0.1639
+SLOPE friction 0.20, -2 deg, facing 30: slope 9.3, moved 0.00 mm, friction felt 0.1639
+SLOPE friction 0.20, -2 deg, facing 45: slope 9.3, moved 0.00 mm, friction felt 0.1639
+SLOPE friction 0.20, -2 deg, facing 90: slope 9.3, moved 0.00 mm, friction felt 0.1639
+SLOPE friction 0.20, -1 deg, facing 0: slope 10.3, moved 0.00 mm, friction felt 0.1819
+SLOPE friction 0.20, -1 deg, facing 30: slope 10.3, moved 0.00 mm, friction felt 0.1819
+SLOPE friction 0.20, -1 deg, facing 45: slope 10.3, moved 0.01 mm, friction felt 0.1819
+SLOPE friction 0.20, -1 deg, facing 90: slope 10.3, moved 0.00 mm, friction felt 0.1819
+SLOPE friction 0.20, +1 deg, facing 0: slope 12.3, moved 80.20 mm, friction felt 0.2015
+SLOPE friction 0.20, +1 deg, facing 30: slope 12.3, moved 76.62 mm, friction felt 0.2022
+SLOPE friction 0.20, +1 deg, facing 45: slope 12.3, moved 77.02 mm, friction felt 0.2021
+SLOPE friction 0.20, +1 deg, facing 90: slope 12.3, moved 76.91 mm, friction felt 0.2022
+SLOPE friction 0.20, +2 deg, facing 0: slope 13.3, moved 166.81 mm, friction felt 0.2016
+SLOPE friction 0.20, +2 deg, facing 30: slope 13.3, moved 155.81 mm, friction felt 0.2039
+SLOPE friction 0.20, +2 deg, facing 45: slope 13.3, moved 156.56 mm, friction felt 0.2038
+SLOPE friction 0.20, +2 deg, facing 90: slope 13.3, moved 155.20 mm, friction felt 0.2041
+SLOPE friction 0.30, -2 deg, facing 0: slope 14.7, moved 0.00 mm, friction felt 0.2623
+SLOPE friction 0.30, -2 deg, facing 30: slope 14.7, moved 0.00 mm, friction felt 0.2623
+SLOPE friction 0.30, -2 deg, facing 45: slope 14.7, moved 0.00 mm, friction felt 0.2623
+SLOPE friction 0.30, -2 deg, facing 90: slope 14.7, moved 0.00 mm, friction felt 0.2623
+SLOPE friction 0.30, -1 deg, facing 0: slope 15.7, moved 0.00 mm, friction felt 0.2811
+SLOPE friction 0.30, -1 deg, facing 30: slope 15.7, moved 0.00 mm, friction felt 0.2811
+SLOPE friction 0.30, -1 deg, facing 45: slope 15.7, moved 0.00 mm, friction felt 0.2811
+SLOPE friction 0.30, -1 deg, facing 90: slope 15.7, moved 0.00 mm, friction felt 0.2811
+SLOPE friction 0.30, +1 deg, facing 0: slope 17.7, moved 81.65 mm, friction felt 0.3017
+SLOPE friction 0.30, +1 deg, facing 30: slope 17.7, moved 76.99 mm, friction felt 0.3027
+SLOPE friction 0.30, +1 deg, facing 45: slope 17.7, moved 73.15 mm, friction felt 0.3035
+SLOPE friction 0.30, +1 deg, facing 90: slope 17.7, moved 74.14 mm, friction felt 0.3033
+SLOPE friction 0.30, +2 deg, facing 0: slope 18.7, moved 164.71 mm, friction felt 0.3030
+SLOPE friction 0.30, +2 deg, facing 30: slope 18.7, moved 153.21 mm, friction felt 0.3055
+SLOPE friction 0.30, +2 deg, facing 45: slope 18.7, moved 150.89 mm, friction felt 0.3060
+SLOPE friction 0.30, +2 deg, facing 90: slope 18.7, moved 151.05 mm, friction felt 0.3060
+SLOPE friction 0.45, -2 deg, facing 0: slope 22.2, moved 0.01 mm, friction felt 0.4087
+SLOPE friction 0.45, -2 deg, facing 30: slope 22.2, moved 0.02 mm, friction felt 0.4087
+SLOPE friction 0.45, -2 deg, facing 45: slope 22.2, moved 0.02 mm, friction felt 0.4087
+SLOPE friction 0.45, -2 deg, facing 90: slope 22.2, moved 0.01 mm, friction felt 0.4087
+SLOPE friction 0.45, -1 deg, facing 0: slope 23.2, moved 0.00 mm, friction felt 0.4292
+SLOPE friction 0.45, -1 deg, facing 30: slope 23.2, moved 0.01 mm, friction felt 0.4292
+SLOPE friction 0.45, -1 deg, facing 45: slope 23.2, moved 0.02 mm, friction felt 0.4292
+SLOPE friction 0.45, -1 deg, facing 90: slope 23.2, moved 0.00 mm, friction felt 0.4292
+SLOPE friction 0.45, +1 deg, facing 0: slope 25.2, moved 79.21 mm, friction felt 0.4533
+SLOPE friction 0.45, +1 deg, facing 30: slope 25.2, moved 53.73 mm, friction felt 0.4590
+SLOPE friction 0.45, +1 deg, facing 45: slope 25.2, moved 57.54 mm, friction felt 0.4582
+SLOPE friction 0.45, +1 deg, facing 90: slope 25.2, moved 52.86 mm, friction felt 0.4592
+SLOPE friction 0.45, +2 deg, facing 0: slope 26.2, moved 166.20 mm, friction felt 0.4549
+SLOPE friction 0.45, +2 deg, facing 30: slope 26.2, moved 143.50 mm, friction felt 0.4600
+SLOPE friction 0.45, +2 deg, facing 45: slope 26.2, moved 142.61 mm, friction felt 0.4603
+SLOPE friction 0.45, +2 deg, facing 90: slope 26.2, moved 142.15 mm, friction felt 0.4604
+WALL towel 50 deg, friction 1.33, should slide False, facing 0: moved 0.00 mm
+WALL towel 50 deg, friction 1.33, should slide False, facing 100: moved 0.02 mm
+WALL towel 50 deg, friction 1.33, should slide False, facing 225: moved 0.00 mm
+WALL towel 50 deg, friction 1.07, should slide True, facing 0: moved 7.84 mm
+WALL towel 50 deg, friction 1.07, should slide True, facing 100: moved 7.97 mm
+WALL towel 50 deg, friction 1.07, should slide True, facing 225: moved 7.97 mm
+WALL handle 45 deg, friction 1.11, should slide False, facing 0: moved 0.00 mm
+WALL handle 45 deg, friction 1.11, should slide False, facing 100: moved 0.01 mm
+WALL handle 45 deg, friction 1.11, should slide False, facing 225: moved 0.00 mm
+WALL handle 45 deg, friction 0.90, should slide True, facing 0: moved 6.90 mm
+WALL handle 45 deg, friction 0.90, should slide True, facing 100: moved 7.62 mm
+WALL handle 45 deg, friction 0.90, should slide True, facing 225: moved 7.28 mm
+
+Separate check of the full set of starting poses
+Bounds are conservative distances along separating directions, rounded to
+three decimals. The nominal 3 mm release is vertical. The check does not
+measure the distance a real object will fall.
+CHECK handle / dish / 60 g box: 120 starts, separation lower bound 1.000 mm
+CHECK handle / dish / 15 g box: 120 starts, separation lower bound 1.000 mm
+CHECK handle / flat / 60 g box: 120 starts, separation lower bound 3.000 mm
+CHECK handle / flat / 15 g box: 120 starts, separation lower bound 3.000 mm
+CHECK towel / dish / foot 25x25: 120 starts, separation lower bound 1.684 mm
+CHECK towel / dish / foot 40x20: 120 starts, separation lower bound 1.684 mm
+CHECK towel / dish / foot 20x12: 120 starts, separation lower bound 1.684 mm
+CHECK towel / dish / foot 25x40: 120 starts, separation lower bound 1.684 mm
+CHECK towel / dish / foot 25x25 off 3: 120 starts, separation lower bound 1.684 mm
+CHECK towel / dish / foot 40x20 off 3: 120 starts, separation lower bound 1.534 mm
+CHECK towel / dish / foot 20x12 off 3: 120 starts, separation lower bound 1.684 mm
+CHECK towel / dish / bare 40x20: 120 starts, separation lower bound 2.227 mm
+CHECK towel / small dish / bare 25x25: 120 starts, separation lower bound 2.431 mm
+CHECK towel / flat / foot 25x25: 120 starts, separation lower bound 3.000 mm
+CHECK towel / flat / foot 40x20: 120 starts, separation lower bound 3.000 mm
+CHECK towel / flat / foot 20x12: 120 starts, separation lower bound 3.000 mm
+CHECK towel / flat / bare 25x25: 120 starts, separation lower bound 2.957 mm
+CHECK towel / flat / bare 40x20: 120 starts, separation lower bound 3.000 mm
+CHECK 2160 starts across 3 friction settings

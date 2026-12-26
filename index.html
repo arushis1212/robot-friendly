@@ -8,6 +8,9 @@
 <link rel="icon" href="lab/mark.svg">
 <link rel="stylesheet" href="lab/site.css">
 <script src="lab/film.js" defer></script>
+<script src="lab/model.js" defer></script>
+<script src="lab/drops.js" defer></script>
+<script src="lab/explore.js" defer></script>
 </head>
 <body>
 <header>
@@ -26,7 +29,7 @@
     </div>
     <figure>
       <img id="movie" width="900" height="464" src="images/slides-home-still.png" alt="A bare cylinder stays off centre on a flat surface. A second cylinder on a round foot settles near the middle of a sloped dish.">
-      <figcaption><span>12 mm off centre · simulation at ¼ speed</span>
+      <figcaption><span>Fixed example · 12 mm off centre · ¼ speed</span>
         <button hidden type="button" id="play">Play example</button></figcaption>
     </figure>
   </section>
@@ -34,13 +37,24 @@
   <section id="lab" aria-labelledby="compare">
     <div class="wrap">
       <p class="kicker">Simulated drops</p>
-      <h2 id="compare">What changes with friction?</h2>
-      <p class="explain">Three cylinders on the same foot, dropped 4, 8 or 12 mm off centre. The base has two seconds to settle upright within 5 mm of the target.</p>
-      <div class="summary">
-        <div><strong>432 / 432</strong> landed at friction 0.2 or 0.3</div>
-        <div><strong>65 / 216</strong> landed at friction 0.45</div>
-        <div><strong>0 / 72</strong> landed from 12 mm at 0.45</div>
+      <h2 id="compare">Where did it land?</h2>
+      <p class="explain">Compare 24 simulated releases per set-up. Teal marks show landings. Open a row to see each release.</p>
+      <noscript>Enable JavaScript to explore the data, or use the results link below.</noscript>
+      <div id="explorer" hidden>
+        <div class="controls">
+          <label>Object <select id="object"></select></label>
+          <fieldset><legend>Assumed friction</legend><div id="friction"></div></fieldset>
+          <fieldset><legend>Initial miss in mm</legend><div id="offset"></div></fieldset>
+        </div>
+        <p class="explain" id="limits"></p>
+        <div class="grid">
+          <div class="columns" aria-hidden="true"><span>Set-up</span><span>Landed</span><span>Farthest base</span><span>Farthest ball</span></div>
+          <div id="results"></div>
+        </div>
+        <p class="takeaway" id="reading" aria-live="polite"></p>
+        <p class="note">Distances are from the centre after two seconds, including failed drops. The ball can miss even if the base passes. A dash means there was no ball. The animation above always shows the 25 × 25 mm cylinder at friction 0.3.</p>
       </div>
+      <p id="fallback">At friction 0.2 and 0.3 all 432 off-centre drops on a shared foot within the test range landed. At 0.45 only 65 of 216 landed.</p>
       <p class="note">These are repeated computer cases with assumed friction. Nobody has tested a real pickup yet. <a href="https://github.com/arushis1212/robot-friendly/blob/main/results/simulated-drop-test.md">Read the method and results ↗</a></p>
     </div>
   </section>

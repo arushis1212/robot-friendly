@@ -1,27 +1,43 @@
 # Simulated drop test
 
-**The foot recovered all 432 off-centre starts on two smoother surfaces. It recovered only 65 of 216 on a grippier one.** These are computer results with assumed friction. Nobody has printed or dropped these parts yet.
+**For starts up to 12 mm off centre, the foot recovered all 432 misplaced drops on two smoother surfaces. It recovered only 65 of 216 on a grippier one.** These are computer results with assumed friction. Nobody has printed or dropped these parts yet.
 
 ## What landed
 
-The simulator released each object 3 mm above its first point of contact. Two seconds later, the base had to be within 5 mm of the centre for the towel kit or 2 mm for the handle. It also had to lean at most 3 degrees and move no more than 0.05 mm over the last tenth of a second. This counts a centred object even if it wedges above the floor.
+The simulator set a vertical release gap of 3 mm using the bottom of each object and the surface mesh. Two seconds later, the base had to be within 5 mm of the centre for the towel kit or 2 mm for the handle. It also had to lean at most 3 degrees and move no more than 0.05 mm over the last tenth of a second. This counts a centred object even if it wedges above the floor.
 
 | Object and surface | Friction 0.2 and 0.3 | Friction 0.45 | Starts included |
 |---|---:|---:|---|
 | Three cylinders on a shared foot, main dish | 576 / 576 | 137 / 288 | 0, 4, 8, 12 mm |
+| Same three on a shared foot, flat floor | 280 / 576 | 136 / 288 | 0, 4, 8, 12 mm |
+| Same three cylinders, attachment 3 mm off centre, main dish | 575 / 576 | 164 / 288 | 0, 4, 8, 12 mm |
+| Bare cylinder, 25 mm wide, small dish | 192 / 192 | 51 / 96 | 0, 4, 8, 12 mm |
 | Bare cylinder, 40 mm wide, main dish | 192 / 192 | 52 / 96 | 0, 4, 8, 12 mm |
+| Both bare cylinders, flat floor | 192 / 384 | 92 / 192 | 0, 4, 8, 12 mm |
+| Tall cylinder (25 × 40 mm, outside limits), shared foot, main dish | 192 / 192 | 56 / 96 | 0, 4, 8, 12 mm |
 | Handle stand carrying a box, handle dish | 288 / 288 | 101 / 144 | 0, 5, 10 mm |
 | Same stand, flat floor | 66 / 288 | 40 / 144 | 0, 5, 10 mm |
 
-For the shared foot, 144 of the 576 lower-friction drops started in the centre. The other 432 started off centre. The ball finished within 1.58 mm of the target in all 576. The stand had 96 centred starts and 192 off-centre starts. Of those 192, all landed in the dish and only two landed on the flat floor.
+For the shared foot, 144 of the 576 lower-friction drops started in the centre. The other 432 started off centre. All 432 landed in the dish, compared with 136 of the same 432 starts on the flat floor. The ball finished within 1.58 mm of the target in all 576. The stand had 96 centred starts and 192 off-centre starts. Of those 192, all landed in the dish and only two landed on the flat floor.
 
-**The bare cylinder did just as well as the foot at lower friction.** The dish alone may be enough to position some wide objects. We still need to find out whether the claw can carry them. The simulation models release and settling only.
+## Does the foot help?
+
+**Both bare cylinders matched the foot under the 5 mm landing rule.** With friction 0.2 and 0.3, each version passed all 384 releases across the two sizes. The dish alone may position a round object well enough for a forgiving grip.
+
+The [design rule](../docs/the-rule.md) also suggests a tighter 2 mm target. We counted bases with a final distance of 2.00 mm or less in the published rows, which are rounded to hundredths of a millimetre. This comparison is descriptive. It does not change the original landing rule.
+
+| Cylinder | Bare, within 2 mm | On a foot, within 2 mm |
+|---|---:|---:|
+| 25 × 25 mm | 60 / 192 | 192 / 192 |
+| 40 × 20 mm | 104 / 192 | 192 / 192 |
+
+The 40 mm cylinder used the same main dish both ways. For the smaller cylinder we changed dishes as well as adding a foot and ball, so the difference cannot be assigned to the foot alone. Both comparisons cover placement. Only a real claw can tell us whether this extra precision matters to a pickup.
 
 ## Two ways to fail
 
-**Too much grip.** At friction 0.45 the shared foot landed 72 times out of 72 from the centre, 60 of 72 from 4 mm, 5 of 72 from 8 mm and zero of 72 from 12 mm. The friction numbers are guesses. Try a smooth lining and record the material and any tape seams.
+**Too much grip.** At friction 0.45 the shared foot landed 72 times out of 72 from the centre, 60 of 72 from 4 mm, 5 of 72 from 8 mm and zero of 72 from 12 mm. All 151 failures were still moving at two seconds. Of those, 139 also leaned more than 3 degrees. The friction numbers are guesses. Try a smooth lining and record the material and any tape seams.
 
-**A crooked attachment.** We mounted one 25 mm wide, 25 mm tall cylinder and its ball 3 mm off the centre of the foot. At friction 0.2 and 0.3, 191 of 192 bases passed, yet the ball finished more than 2 mm off target in 168 of 192 drops. The largest error at the ball was 4.56 mm. Check the ball as well as the foot.
+**A crooked attachment.** We moved the cylinder and ball 3 mm off the centre of the foot. Across the three sizes at the two lower friction settings, 575 of 576 bases passed. The ball finished more than 2 mm off target in 512 of 576 drops, reaching 4.59 mm. Check the ball as well as the foot.
 
 ## Why this dish
 
@@ -41,11 +57,19 @@ Separate dishes fitted to the two sizes gave 96 of 96. We wanted one dish for ma
 
 - The eight directions around a round dish are nearly copies. Centred releases repeat too. Counts describe the simulated cases. They cannot predict real odds.
 - The model uses solid plastic masses and rounded edges. It simplifies grooves and holes, and leaves out straps and the thickness of putty. Real prints, dust and wear can change the motion.
-- We used cylinders 20 × 12, 25 × 25 and 40 × 20 mm, width by height. Real objects can be lopsided. The full small-dish and flat-floor comparisons for this kit and the other misaligned sizes remain open.
-- A separate slope check used 48 blocks. Below the predicted sliding angle they moved at most 0.02 mm in a second. Above it they slid at least 53 mm. This checks a basic behaviour of the model. It does not establish the friction of the real parts.
+- We used cylinders 20 × 12, 25 × 25 and 40 × 20 mm, width by height. Real objects can be lopsided. The bare comparison covers only the two larger diameters. The tall 25 × 40 mm cylinder is outside the design limits.
+
+## Checking the model
+
+On 48 plain slopes the largest movement below the predicted sliding angle was about 0.02 mm in one second. Above it the shortest slide was 52.86 mm.
+
+The first check of the new dish wall failed. Two test blocks moved about 0.55 mm against a 0.50 mm limit. The check positioned the middle of each block just above the curved wall, leaving its corners inside the collision surface. After positioning the entire rounded block just clear of the wall, the largest movement in the sticking cases was 0.018 mm over 0.15 seconds. In the sliding cases, the shortest slide was 6.90 mm. We kept the original limits.
+
+Only the diagnostic used this placement method. The actual drops use a separate 3 mm release calculation. A separate geometry check found no overlap at any of the 2,160 starting arrangements used at three friction settings. See the [check record](physics-checks.txt) and [reproduction steps](../parts/source/rerun.md). These checks cannot tell us how slippery a real print will be.
 
 ## Data and reproduction
 
+- [Explore individual releases](https://arushis1212.github.io/robot-friendly/#lab) by object, initial miss and friction. The extra 16 mm towel and 15 and 20 mm handle releases are outside the range in the table.
 - [Shared foot and comparison drops](simulated-shared-foot.csv) includes the final grid, the quick scan, the grip check and additional trials marked `support`. For the first row above, select `final` and `support`, use the three centred attachments in the main dish and exclude 16 mm starts.
 - [Earlier drops](simulated-drop-test.csv) covers the handle, first towel dish and two fitted dishes. The old towel rows called `narrow` and `wide` include balls.
 - [Recount the tables](../parts/source/test_results.py) with `python3 parts/source/test_results.py` from the repository root. [Run the model](../parts/source/drop_sim.py) with Blender. The [rerun guide](../parts/source/rerun.md) explains how to resume missing cases.

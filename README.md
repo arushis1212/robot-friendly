@@ -23,9 +23,9 @@ No equipment handy? In the trial planner, choose **Rehearsal** to walk through a
 
 *Simulation at one-quarter speed. Both cylinders start 12 mm off centre. The left one stays about 12 mm away. The ball on the right ends within 1.3 mm of the centre in these three examples.*
 
-Across three cylinder sizes and two assumed levels of friction, the foot landed upright near the middle in **432 of 432 off-centre drops**. Another 144 started in the middle and finished within 1.4 mm of it. On a grippier surface, only **65 of 216 off-centre drops** landed.
+We tried three cylinder sizes at two lower friction settings. The foot landed upright near the middle in **432 of 432 drops** from 4, 8 or 12 mm off centre. On a flat surface it passed 136 of the same 432 starts. Another 144 started in the middle and finished within 1.4 mm of it. On a grippier surface, only **65 of 216 off-centre drops** landed.
 
-That tells us about placement. The next question is whether a cheap claw can grab the ball and carry the whole thing. [See how we counted the drops](results/simulated-drop-test.md).
+**Does a bare object need the foot?** Both bare cylinders also passed every lower-friction drop in their dishes through 12 mm. The assembled kit placed the base more precisely. Using a tighter 2 mm target on the same two sizes, 384 of 384 footed bases finished that close, compared with 164 of 384 bare ones. We still need to find out whether a cheap claw can grab the ball and carry the whole thing. [See how we counted the drops](results/simulated-drop-test.md).
 
 ## Try the towel test
 

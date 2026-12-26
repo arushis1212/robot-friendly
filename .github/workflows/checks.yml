@@ -36,3 +36,8 @@ jobs:
         run: |
           python3 -m unittest discover -s arm
           python3 parts/source/test_run_grid.py
+      - name: Drop lab data and controls
+        run: |
+          python3 lab/build_data.py --check
+          python3 lab/test_data.py
+          node --test lab/model.test.js

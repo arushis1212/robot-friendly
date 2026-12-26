@@ -41,7 +41,7 @@ This is the choice we got wrong first. The first dish had a small flat centre an
 
 The obvious fix was a dish for each size of object. We tried it, and it worked in simulation. But then the *place* has to change for every object, and somebody has to choose the right one each time.
 
-So we changed the object instead. With one foot under everything, the dish never has to know what it is holding. In simulation, all 576 drops on smooth and middling surfaces landed, up to 12 mm off centre. At higher friction only 65 of 216 off-centre starts landed. Smooth tape might help. [See the full comparison](../results/simulated-drop-test.md).
+So we changed the object instead. With one foot under everything, the dish never has to know what it is holding. In simulation, all 576 drops on smooth and middling surfaces landed, up to 12 mm off centre. At higher friction only 65 of 216 off-centre starts landed. Both bare controls also passed every lower-friction drop through 12 mm in their respective dishes. The assembled kit got closer to the centre, but a wide claw might tolerate the difference. Smooth tape might help. [See the full comparison](../results/simulated-drop-test.md).
 
 | Option | Why not |
 |---|---|

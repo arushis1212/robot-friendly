@@ -556,8 +556,47 @@ def check_slopes() -> List[tuple]:
     return rows
 
 
+def wall_planes(blocks: Sequence[Sequence[Point]], radius: float) -> List[Tuple[Vector, Vector]]:
+    """Inward planes of the faceted wall at the test radius, one per sector.
+
+    Each collision hull joins the two ends of its lower arc with a chord.
+    The ends of the upper arc sit on the same plane to STL rounding accuracy.
+    """
+    planes = []
+    for block in blocks:
+        radii = [math.hypot(x, y) for x, y, _ in block]
+        if not min(radii) < radius < max(radii):
+            continue
+        face = [Vector(p) for p in block if p[2] > UNDERSIDE_MM]
+        low, high = min(p.z for p in face), max(p.z for p in face)
+        if high <= low:
+            continue
+        bottom = [p for p in face if p.z == low]
+        top = [p for p in face if p.z == high]
+        a, b = max(((a, b) for a in bottom for b in bottom),
+                   key=lambda pair: (pair[0] - pair[1]).length)
+        c = max(top, key=lambda p: (p - b).length)
+        normal = (b - a).cross(c - a).normalized()
+        if normal.z < 0:
+            normal = -normal
+        if normal.z <= 0 or max((p - a).dot(normal) for p in face) > 0.001:
+            raise ValueError("wall hull does not match its contact plane")
+        planes.append((a, normal))
+    if len(planes) != SECTORS:
+        raise ValueError("missing wall sectors at the check radius")
+    return planes
+
+
+def wall_gap(body: dict, pose: Matrix, planes: Sequence[Tuple[Vector, Vector]]) -> float:
+    """Signed vertical gap of a rounded test block above the collision surface."""
+    core = skin_removed(body["pieces"][0], body["balance"])
+    centres = [pose @ (Vector(p) + body["balance"]) for p in core]
+    return min(((point - origin).dot(normal) - SKIN_MM) / normal.z
+               for point in centres for origin, normal in planes)
+
+
 def check_dish_walls() -> List[tuple]:
-    """The same question on the real dish walls, with a 6 mm wide block.
+    """The same question on the modelled dish walls, with a 6 mm wide block.
 
     It is only 2 mm tall, so that it slides and does not tip over.
     """
@@ -569,15 +608,21 @@ def check_dish_walls() -> List[tuple]:
         tree = BVHTree.FromPolygons([Vector(v) for v in surface[0]], surface[1])
         wall, facing_out, *_ = tree.ray_cast(Vector((radius, 0.2, 100)), Vector((0, 0, -1)))
         height, slope = wall.z, math.degrees(math.acos(abs(facing_out.z)))
+        planes = wall_planes(blocks, radius)
         for steeper in (-3.0, 3.0):
             friction = math.tan(math.radians(slope - steeper))
             for facing in (0, 100, 225):
                 place = Matrix.Translation((len(cases) * SPACING_MM, 0, 0))
-                pose = (place @ Matrix.Rotation(math.radians(facing), 4, "Z")
-                        @ Matrix.Translation((radius, 0, height + 0.05))
+                pose = (Matrix.Rotation(math.radians(facing), 4, "Z")
+                        @ Matrix.Translation((radius, 0, height))
                         @ Matrix.Rotation(math.radians(-slope), 4, "Y"))
+                # A centre ray alone can put corners inside the curved wall.
+                # Seat the whole rounded block 1 micrometre above first contact.
+                pose.translation.z += 0.001 - wall_gap(block, pose, planes)
+                if not 0 < wall_gap(block, pose, planes) < 0.002:
+                    raise ValueError("invalid initial wall clearance")
                 world.add_still(kit_name, blocks, place, friction)
-                world.add_loose("block", block, pose, friction)
+                world.add_loose("block", block, place @ pose, friction)
                 cases.append((kit_name, slope, friction, steeper > 0, facing))
     seen = world.run(watch=(0,))
     return [(*case, (last.translation - first.translation).length)
@@ -603,11 +648,11 @@ def run_checks(work: Path) -> bool:
         "",
         f"- {len(slopes)} blocks on plain slopes, at three frictions and four facings. On slopes "
         f"1 or 2 degrees too gentle, no block moved more than {still:.2f} mm in one second. On "
-        f"slopes 1 or 2 degrees too steep, every block slid at least {slid:.0f} mm. The distances "
-        f"match a friction within {error:.3f} of the one asked for.",
-        f"- {len(walls)} small blocks on the real dish walls. With slightly too much friction to "
-        f"slide, none moved more than {wall_still:.2f} mm in 0.15 seconds. With slightly too "
-        f"little, all of them slid at least {wall_moved:.1f} mm."]
+        f"slopes 1 or 2 degrees too steep, the shortest slide was {slid:.2f} mm. The distances "
+        f"give a maximum friction error of {error:.4f}.",
+        f"- {len(walls)} small blocks on the simulated dish walls. With slightly too much friction to "
+        f"slide, the largest movement was {wall_still:.3f} mm in 0.15 seconds. With slightly too "
+        f"little, the shortest slide was {wall_moved:.2f} mm."]
     work.mkdir(parents=True, exist_ok=True)
     (work / CHECK_NAME).write_text("\n".join(lines) + "\n")
     print("\n".join(lines))

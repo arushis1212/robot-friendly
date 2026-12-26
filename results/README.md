@@ -12,7 +12,7 @@ To add yours, see [how to help](../CONTRIBUTING.md). Bad results get the same sp
 
 ## Simulated tests
 
-A computer dropped the shapes a few thousand times to catch bad designs before anyone wasted plastic. It guesses how slippery things are, so it cannot tell you that something works. It can only tell you what is probably broken.
+The [drop lab](https://arushis1212.github.io/robot-friendly/#lab) lets you inspect 6,480 current simulated releases. The two CSVs contain 8,658 rows in all, including previous designs and screening runs. The simulator assumes friction values. Real placements and pickups remain untested.
 
 - [What the simulation found](simulated-drop-test.md), in plain words
 - Every simulated drop, as tables: [the shared foot](simulated-shared-foot.csv) and [the first run](simulated-drop-test.csv)

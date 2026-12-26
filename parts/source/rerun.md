@@ -15,11 +15,14 @@ This reads existing pieces without starting Blender or creating the folder. Add 
 Use a fresh folder for the first run. Check the physics first, then try the small dish.
 
 ```sh
+blender -b --factory-startup --python-exit-code 1 -P parts/source/check_clearance.py
 blender -b --factory-startup --python-exit-code 1 -P parts/source/drop_sim.py -- check --work ../my-drops
 python3 parts/source/run_grid.py --work ../my-drops --only towel "small dish" "bare 25x25" 0.3 --run
 ```
 
-If Blender is outside your command search path, replace `blender` with its quoted executable path in the first command and add `--blender` followed by that path in the second. Leave off `--run` to preview a selection. The four values after `--only` are kit, surface, object and friction. The [grid definition](drop_report.py) lists the exact names.
+The first command checks initial separation for all 2,160 starting arrangements. It looks for a plane between each rounded moving part and every stationary collision hull. It reports conservative lower bounds on separation. Friction does not change the initial positions. The second command tests friction on plain slopes and both main dish walls. Stop and investigate if either check fails.
+
+If Blender is outside your command search path, replace `blender` with its quoted executable path in both Blender commands and add `--blender` followed by that path to the Python runner. Leave off `--run` to preview a selection. The four values after `--only` are kit, surface, object and friction. The [grid definition](drop_report.py) lists the exact names.
 
 ## Resume and report
 
