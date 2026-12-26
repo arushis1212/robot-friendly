@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Arm board layout</title>
+<link rel="stylesheet" href="sheet.css">
+<style>
+@page { size: 17in 11in; margin: 0; }
+.page { padding: 0; }
+#drawing { position: absolute; left: 0; top: 0; }
+.at { position: absolute; }
+.at li { margin-bottom: 1.2mm; }
+.at p + p { margin-top: 1.5mm; }
+table { border-collapse: collapse; width: 100%; margin: 1.5mm 0 2mm; }
+td, th { border: 0.25mm solid #000; padding: 0.9mm 1.8mm; text-align: left; font-size: 10pt; }
+.check { left: 164.9mm; right: auto; width: 102mm; flex-direction: column-reverse; align-items: flex-start; gap: 1mm; }
+</style>
+</head>
+<body>
+<div class="page tabloid-wide">
+  <div id="drawing"></div>
+
+  <div class="at" style="left:58mm; top:11mm; width:84mm">
+    <h1>Arm board layout</h1>
+    <p style="margin-top:1.5mm">For the SO-101 follower arm. True size, on 11 x 17 inch paper. Seen from above. You stand at the bottom edge and the robot faces you.</p>
+  </div>
+  <div class="at" style="left:11mm; top:52mm; width:138mm">
+    <h2>How to use it</h2>
+    <ol>
+      <li>Measure both 100 mm lines. If either is wrong, print again at 100 percent.</li>
+      <li>Check the sizes on the right against your own arm.</li>
+      <li>Tape the sheet to a flat, stiff board at least 17 x 11 inches (432 x 280 mm). Line up the back edges.</li>
+      <li>Put the board on a table with its back edge level with the table edge.</li>
+      <li>Screw a riser on each dish spot through its two holes. Screw a dish on top of each riser.</li>
+      <li>Stand the robot on its outline. Clamp both striped areas, through the robot’s foot, the board and the table. Each clamp must open wider than all three together.</li>
+      <li>Clamp the two back corners of the board as well.</li>
+      <li>Move the arm slowly by hand, with its power off. Check that nothing hits a clamp or a dish.</li>
+    </ol>
+  </div>
+
+  <div class="at" style="left:283mm; top:52mm; width:138mm">
+    <h2>Check against your arm</h2>
+    <table>
+      <tr><th>Robot base</th><th>Drawn here</th><th style="width:30mm">My arm</th></tr>
+      <tr><td>Foot, side to side</td><td>110.9 mm</td><td></td></tr>
+      <tr><td>Foot, front to back</td><td>87.0 mm</td><td></td></tr>
+      <tr><td>Foot thickness, where you clamp</td><td>17.5 mm</td><td></td></tr>
+      <tr><td>Turning point to front of foot</td><td>25.8 mm</td><td></td></tr>
+      <tr><td>Front holes, middle to middle</td><td>55.6 mm</td><td></td></tr>
+      <tr><td>Back holes, middle to middle</td><td>63.5 mm</td><td></td></tr>
+    </table>
+    <p>These sizes come from the arm’s public design files (TheRobotStudio/SO-ARM100 on GitHub, read in December 2026). We have not measured a real arm. Bought kits can differ. If yours does, keep the turning point where it is and draw round your own foot.</p>
+    <p><b>Not tested yet:</b> whether the arm reaches both dishes with its wrist clear of the board. The clamp areas are our suggestion. We found none marked in the arm’s files.</p>
+  </div>
+  <div class="check"></div>
+</div>
+<script>
+// One SVG unit is one millimetre. The page is drawn from above with the robot at the top.
+const PAGE = { w: 431.8, h: 279.2 };
+const MARGIN = 10.5;             // home printers cannot print closer to the edge
+const AXIS = { x: 215.9, y: 68.2 }; // the point the robot turns around; puts the back of its foot 7 mm from the paper edge
+const DISH = { distance: 180, angle: 35, riser: 80, rim: 106.4, holeGap: 50, hole: 4 };
+// Outline of the foot, half of it, measured from the turning point: [sideways, forward]. The other half is a mirror image.
+const FOOT_HALF = [[0, -36.7], [11, -36.7], [12.4, -36.2], [13.7, -34.7], [14.2, -32.8], [13.7, -30.8], [9.2, -24.9], [9.2, -19.4],
+  [10, -18.7], [10.5, -17.2], [10.5, 3.1], [10.8, 3.9], [23, 24.9], [23.9, 25.6], [24.9, 25.8], [31, 25.8], [32.1, 25.3], [32.5, 24.9],
+  [55.1, -14.1], [55.46, -14.9], [55.46, -23.7], [55.2, -24.5], [43.6, -44.6], [43.3, -45.4], [43.3, -58.7], [42.5, -60.4], [41.2, -61.2], [0, -61.2]];
+const FOOT_HOLES = [[31.75, -52.7], [27.78, 17.07]]; // middle of each 5 mm hole: [sideways, forward]
+const CLAMP = { from: 27, to: 43, depth: 34 };
+
+const f = (v) => v.toFixed(3);
+const line = (x1, y1, x2, y2, w = 0.25, dash = '') =>
+  `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#000" stroke-width="${w}" ${dash && `stroke-dasharray="${dash}"`}/>`;
+const circle = (x, y, d, w = 0.3, dash = '', fill = 'none') =>
+  `<circle cx="${f(x)}" cy="${f(y)}" r="${f(d / 2)}" fill="${fill}" stroke="#000" stroke-width="${w}" ${dash && `stroke-dasharray="${dash}"`}/>`;
+const cross = (x, y, s, w = 0.3) => line(x - s, y, x + s, y, w) + line(x, y - s, x, y + s, w);
+const text = (x, y, t, size = 3.7, anchor = 'middle', bold = false, extra = '') =>
+  `<text x="${f(x)}" y="${f(y)}" font-size="${size}" text-anchor="${anchor}" ${bold ? 'font-weight="bold"' : ''} ${extra}>${t}</text>`;
+
+function robot() {
+  const side = (s) => FOOT_HALF.map(([a, b]) => `${f(AXIS.x + s * a)} ${f(AXIS.y + b)}`).join('L');
+  const outline = [1, -1].map((s) => `<path d="M${side(s)}" fill="none" stroke="#000" stroke-width="0.6" stroke-linejoin="round"/>`).join('');
+  const holes = [1, -1].map((s) => FOOT_HOLES.map(([a, b]) =>
+    circle(AXIS.x + s * a, AXIS.y + b, 5, 0.3, '', '#fff') + cross(AXIS.x + s * a, AXIS.y + b, 4, 0.2)).join('')).join('');
+  const top = MARGIN;
+  const pads = [1, -1].map((s) => {
+    const x = AXIS.x + (s > 0 ? CLAMP.from : -CLAMP.to);
+    return `<rect x="${f(x)}" y="${top}" width="${CLAMP.to - CLAMP.from}" height="${CLAMP.depth}" fill="url(#stripes)" stroke="#000" stroke-width="0.4"/>`;
+  }).join('');
+  return `<g clip-path="url(#printable)">${outline}</g>${pads}${holes}
+    ${circle(AXIS.x, AXIS.y, 5, 0.4)}${cross(AXIS.x, AXIS.y, 7, 0.4)}
+    ${text(AXIS.x, 16, 'ROBOT', 5, 'middle', true)}${text(AXIS.x, 21.5, 'back of foot: 7 mm', 3.2)}${text(AXIS.x, 25.5, 'from the paper edge', 3.2)}
+    ${line(AXIS.x + 2.6, AXIS.y + 2.6, AXIS.x + 6, AXIS.y + 31, 0.2)}
+    ${text(AXIS.x, AXIS.y + 35, 'the point the robot', 3.5)}${text(AXIS.x, AXIS.y + 39.3, 'turns around', 3.5)}
+    ${[1, -1].map((s) => line(AXIS.x + s * 43, 30, AXIS.x + s * 58, 30, 0.2)
+      + text(AXIS.x + s * 59, 29, 'clamp', 3.7, s > 0 ? 'start' : 'end', true) + text(AXIS.x + s * 59, 33.5, 'here', 3.7, s > 0 ? 'start' : 'end', true)).join('')}`;
+}
+
+function dish(s, name) {
+  const a = (DISH.angle * Math.PI) / 180;
+  const x = AXIS.x + s * DISH.distance * Math.sin(a); const y = AXIS.y + DISH.distance * Math.cos(a);
+  const from = 8; const ux = s * Math.sin(a); const uy = Math.cos(a);
+  const label = [AXIS.x + ux * 90, AXIS.y + uy * 90]; const turn = s * (DISH.angle - 90);
+  const holes = [-1, 1].map((h) => circle(x + (h * DISH.holeGap) / 2, y, DISH.hole, 0.35) + cross(x + (h * DISH.holeGap) / 2, y, 4, 0.2)).join('');
+  return `${line(AXIS.x + ux * from, AXIS.y + uy * from, x, y, 0.25, '3 1.5')}
+    ${circle(x, y, DISH.rim, 0.3, '2.5 1.8')}${circle(x, y, DISH.riser, 0.7)}${holes}${cross(x, y, 9, 0.4)}
+    <g transform="translate(${f(label[0])} ${f(label[1])}) rotate(${f(turn * -1)})"><rect x="-11" y="-2.6" width="22" height="5.2" fill="#fff"/>${text(0, 1.4, '180 mm', 4.2, 'middle', true)}</g>
+    ${text(x, y - 21, name, 6, 'middle', true)}
+    ${text(x, y + 15, 'screw holes 50 mm apart', 3.5)}
+    ${text(x, y + 23, 'solid ring: foot of riser, 80 mm', 3.5)}
+    ${text(x, y + 47.2, 'dashed ring: dish rim', 3.2)}`;
+}
+
+function angles() {
+  const r = 62; const a = (DISH.angle * Math.PI) / 180;
+  const end = (s) => [AXIS.x + s * r * Math.sin(a), AXIS.y + r * Math.cos(a)];
+  const [l, right] = [end(-1), end(1)];
+  return `<path d="M${f(l[0])} ${f(l[1])}A${r} ${r} 0 0 0 ${f(right[0])} ${f(right[1])}" fill="none" stroke="#000" stroke-width="0.25"/>
+    ${line(AXIS.x, AXIS.y + 44, AXIS.x, 225, 0.25, '6 1.5 1 1.5')}
+    ${[-1, 1].map((s) => { const m = (s * 17.5 * Math.PI) / 180; const x = AXIS.x + (r + 5) * Math.sin(m); const y = AXIS.y + (r + 5) * Math.cos(m); return text(x, y + 1.4, '35°', 4.2, 'middle', true); }).join('')}
+    <path d="M${AXIS.x} 230l-2 -5h4z"/>${text(AXIS.x, 236, 'straight ahead', 3.7)}`;
+}
+
+function boardClamps() {
+  const w = 40; const h = 30;
+  return [MARGIN + 0.5, PAGE.w - MARGIN - 0.5 - w].map((x) =>
+    `<rect x="${x}" y="${MARGIN + 0.5}" width="${w}" height="${h}" fill="url(#stripes)" stroke="#000" stroke-width="0.4"/>
+     <rect x="${x + 5}" y="${MARGIN + 9}" width="30" height="13" fill="#fff" stroke="#000" stroke-width="0.3"/>
+     ${text(x + w / 2, MARGIN + 14.5, 'clamp board', 3.7, 'middle', true)}${text(x + w / 2, MARGIN + 19.3, 'to table', 3.7, 'middle', true)}`).join('')
+    + text(326, 15, 'This paper edge = back edge of the board', 3.7, 'middle', true)
+    + text(326, 20, 'and back edge of the table', 3.7, 'middle', true);
+}
+
+function sideCheckLine() {
+  const x = 409; const y = 162;
+  const ticks = Array.from({ length: 11 }, (_, i) => line(x, y + i * 10, x + (i % 5 === 0 ? 3 : 1.6), y + i * 10, 0.3)).join('');
+  return line(x, y, x, y + 100, 0.3) + ticks + text(0, 0, 'Second check line: 100 mm', 3.5, 'middle', false, `transform="translate(${x - 2.5} ${y + 50}) rotate(-90)"`);
+}
+
+document.getElementById('drawing').innerHTML = `<svg width="${PAGE.w}mm" height="${PAGE.h}mm" viewBox="0 0 ${PAGE.w} ${PAGE.h}" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <pattern id="stripes" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="#fff"/><line x1="0" y1="0" x2="0" y2="3" stroke="#000" stroke-width="0.5"/></pattern>
+    <clipPath id="printable"><rect x="${MARGIN}" y="${MARGIN}" width="${PAGE.w - 2 * MARGIN}" height="${PAGE.h - 2 * MARGIN}"/></clipPath>
+  </defs>
+  ${angles()}${dish(-1, 'DISH 1')}${dish(1, 'DISH 2')}${robot()}${boardClamps()}${sideCheckLine()}</svg>`;
+</script>
+<script src="check-line.js"></script>
+</body>
+</html>

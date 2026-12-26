@@ -1,0 +1,43 @@
+name: Share a result
+description: You ran the towel test, the handle test or a drop test. Good and bad results are equally welcome.
+title: "Result: "
+labels: ["result"]
+body:
+  - type: dropdown
+    id: test
+    attributes:
+      label: Which test?
+      options:
+        - Towel test, first evening
+        - Towel test, full test
+        - Handle test, before buying an arm
+        - Handle test, full test
+        - I printed the parts and dropped things in
+    validations:
+      required: true
+  - type: input
+    id: machine
+    attributes:
+      label: Machine, or printer and plastic
+      placeholder: "Example: Contixo CM2, or PLA on a Bambu A1 mini"
+  - type: textarea
+    id: numbers
+    attributes:
+      label: What happened?
+      description: Tries and wins for each set-up. You can drag your CSV file or a photo of the score sheet into this box.
+    validations:
+      required: true
+  - type: textarea
+    id: surprises
+    attributes:
+      label: What went wrong or surprised you?
+      description: This is often the most useful part.
+  - type: checkboxes
+    id: honest
+    attributes:
+      label: Before you send it
+      options:
+        - label: I counted every try, including the failed ones
+          required: true
+        - label: I used player codes and removed identifying details from the text, photos and files
+          required: true

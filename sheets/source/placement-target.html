@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Placement target</title>
+<link rel="stylesheet" href="sheet.css">
+<style>
+@page { size: 8.5in 11in; margin: 0; }
+.at { position: absolute; }
+.at p, .at li { font-size: 10pt; line-height: 1.33; }
+.at p + p { margin-top: 1.4mm; }
+ol { padding-left: 5mm; }
+</style>
+</head>
+<body>
+<div class="page letter">
+  <h1 style="font-size:22pt">Placement target</h1>
+  <p>For putting an object down slightly wrong on purpose. The thick solid outlines are cut lines.</p>
+
+  <div id="targetA" class="at" style="left:11mm; top:27mm"></div>
+  <div class="at" style="left:102mm; top:28mm; width:102mm">
+    <h2>Towel test · 4, 8 and 12 mm</h2>
+    <p>Cut out the 84 mm target on the left for the flat floor. Point the arrow towards the far corner on all three targets. Use lines <b>1, 2 and 3</b> only.</p>
+    <p>Centre the object on the cross. Find the tick at its edge on your line. Slide it 4, 8 or 12 ticks along that line. Each tick is 1 mm.</p>
+  </div>
+  <div id="main" class="at" style="left:102mm; top:65mm"></div>
+  <div id="small" class="at" style="left:162mm; top:71.5mm"></div>
+  <div class="at" style="left:11mm; top:115mm; width:193mm">
+    <p><b>Dish targets.</b> Tape the 46 mm circle into the main dish and the 33 mm one into the small dish. Keep them smooth. Hold the object level with its centre over the chosen dot and let go just clear of the slope. For the 44 mm foot, the nearest gap to the 80 mm opening should be 14, 10 or 6 mm for a 4, 8 or 12 mm miss.</p>
+  </div>
+
+  <div id="targetB" class="at" style="left:11mm; top:134mm"></div>
+  <div class="at" style="left:136mm; top:137mm; width:68mm">
+    <h2>Handle test<br>5, 10 and 15 mm</h2>
+    <p>For the stand slide check, tape the large target flat with its cross on the spot.</p>
+    <ol style="margin-top:1.4mm">
+      <li>Centre the stand’s foot in the dashed 70 mm ring.</li>
+      <li>Draw a numbered slip from a cup for the direction, 1 to 8.</li>
+      <li>Slide the stand along that line until its edge touches the 5, 10 or 15 mark.</li>
+    </ol>
+    <p style="margin-top:2mm"><b>In the handle dish</b> the target will not fit. Mark the direction at the rim. Hold the foot level at rim height. Check the nearest gap and let go.</p>
+    <p>Centred &nbsp; 16 mm all round<br>5 mm miss &nbsp; 11 mm gap<br>10 mm miss &nbsp; 6 mm gap<br>15 mm miss &nbsp; 1 mm gap</p>
+    <p>Nobody has tried this sheet yet.</p>
+  </div>
+  <div class="check"></div>
+</div>
+<script>
+// One SVG unit is one millimetre. Line 1 points left, then numbers run anticlockwise on paper.
+const LINES = 8;
+const RAD = Math.PI / 180;
+const at = (r, deg) => [r * Math.cos(deg * RAD), r * Math.sin(deg * RAD)];
+const f = (v) => v.toFixed(3);
+const angleOf = (n) => 180 - (n - 1) * 45; // y runs down the page, so 135 is down and to the left
+
+const ring = (r, w, dash = '') => `<circle r="${r}" fill="none" stroke="#000" stroke-width="${w}" ${dash && `stroke-dasharray="${dash}"`}/>`;
+const spoke = (deg, r0, r1, w) => {
+  const [x0, y0] = at(r0, deg); const [x1, y1] = at(r1, deg);
+  return `<line x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}" stroke="#000" stroke-width="${w}"/>`;
+};
+const tick = (deg, r, half, w) => {
+  const [cx, cy] = at(r, deg); const [dx, dy] = at(half, deg + 90);
+  return `<line x1="${f(cx - dx)}" y1="${f(cy - dy)}" x2="${f(cx + dx)}" y2="${f(cy + dy)}" stroke="#000" stroke-width="${w}"/>`;
+};
+const dot = (deg, r, size) => { const [x, y] = at(r, deg); return `<circle cx="${f(x)}" cy="${f(y)}" r="${size}"/>`; };
+const label = (deg, r, text, size, bold = false) => {
+  const [x, y] = at(r, deg); const w = String(text).length * size * 0.62 + 0.3;
+  return `<rect x="${f(x - w / 2)}" y="${f(y - size * 0.45)}" width="${f(w)}" height="${f(size * 0.9)}" fill="#fff"/>
+    <text x="${f(x)}" y="${f(y + size * 0.36)}" font-size="${size}" text-anchor="middle" ${bold ? 'font-weight="bold"' : ''}>${text}</text>`;
+};
+const badge = (deg, r, n, size, filled) => {
+  const [x, y] = at(r, deg);
+  return `<circle cx="${f(x)}" cy="${f(y)}" r="${size}" fill="${filled ? '#000' : '#fff'}" stroke="#000" stroke-width="0.25"/>
+    <text x="${f(x)}" y="${f(y + size * 0.5)}" font-size="${size * 1.45}" text-anchor="middle" font-weight="bold" fill="${filled ? '#fff' : '#000'}">${n}</text>`;
+};
+// Arrow in the top right: points into the machine's far corner.
+const arrow = (tip, len, half) => {
+  const [tx, ty] = at(tip, -45); const [bx, by] = at(tip - len, -45); const [dx, dy] = at(half, 45);
+  return `<path d="M${f(tx)} ${f(ty)}L${f(bx + dx)} ${f(by + dy)}L${f(bx - dx)} ${f(by - dy)}Z"/>`;
+};
+const svg = (radius, body) => {
+  const side = 2 * radius + 1;
+  return `<svg width="${side}mm" height="${side}mm" viewBox="${-side / 2} ${-side / 2} ${side} ${side}" font-family="Helvetica, Arial, sans-serif">${body}</svg>`;
+};
+const numbers = Array.from({ length: LINES }, (_, i) => i + 1);
+const cross = '<path d="M-2.2 0H2.2M0 -2.2V2.2" stroke="#000" stroke-width="0.5"/>';
+
+function towelTarget() {
+  const lines = numbers.map((n) => {
+    const deg = angleOf(n); const used = n <= 3;
+    const ticks = Array.from({ length: 31 }, (_, i) => 5 + i)
+      .map((r) => tick(deg, r, r % 5 === 0 ? 1.5 : 0.8, 0.15)).join('');
+    return spoke(deg, 0, n === 6 ? 27 : 35, used ? 0.35 : 0.15) + (used ? ticks : '')
+      + [4, 8, 12].map((r) => dot(deg, r, used ? 0.6 : 0.35)).join('')
+      + (n === 6 ? badge(deg, 24.5, n, 2, false) : badge(deg, 38, n, used ? 2.9 : 2, used));
+  }).join('');
+  return svg(42, ring(42, 0.6) + [4, 8, 12].map((r) => ring(r, 0.2)).join('') + lines + cross
+    + [4, 8, 12].map((r) => label(-67.5, r, r, 2.1, true)).join('') + arrow(40.5, 9, 4.5));
+}
+function dishTarget(radius) {
+  const lines = numbers.slice(0, 3).map((n) => spoke(angleOf(n), 0, 12, 0.3)
+    + [4, 8, 12].map((r) => dot(angleOf(n), r, 0.55)).join('')).join('');
+  const names = [1, 2, 3].map((n) => label(angleOf(n), radius - 2.2, n, 2.7, true)).join('');
+  return svg(radius, ring(radius, 0.4) + [4, 8, 12].map((r) => ring(r, 0.18)).join('') + lines + cross + names
+    + [4, 8, 12].map((r) => label(-112, r, r, 2, true)).join('')
+    + label(23, radius - 5.8, 2 * radius + ' mm', 2.2, true) + arrow(radius - 1, 4.5, 2.4));
+}
+function handleTarget() {
+  const lines = numbers.map((n) => {
+    const deg = angleOf(n);
+    const ticks = Array.from({ length: 21 }, (_, i) => 35 + i).filter((r) => r % 5)
+      .map((r) => tick(deg, r, 0.8, 0.15)).join('');
+    const edges = [5, 10, 15].map((m) => tick(deg, 35 + m, 3.2, 0.45)).join('');
+    return spoke(deg, 0, 51.5, 0.2) + ticks + edges + [5, 10, 15].map((r) => dot(deg, r, 0.5)).join('')
+      + badge(deg, 55.5, n, 2.7, true);
+  }).join('');
+  const edgeNames = numbers.map((n) => [5, 10, 15].map((m) => {
+    const deg = angleOf(n); const [x, y] = at(35 + m, deg); const [dx, dy] = at(5.1, deg + 90);
+    return `<text x="${f(x + dx)}" y="${f(y + dy + 0.9)}" font-size="2.5" text-anchor="middle" font-weight="bold">${m}</text>`;
+  }).join('')).join('');
+  return svg(60, ring(60, 0.6) + ring(35, 0.45, '2 1') + [5, 10, 15].map((r) => ring(r, 0.2)).join('') + lines + edgeNames + cross
+    + [5, 10, 15].map((r) => label(-67.5, r, r, 2.4, true)).join('')
+    + label(67.5, 21, 'Foot of', 2.8) + label(67.5, 24.7, 'the stand', 2.8) + label(67.5, 28.4, '(70 mm)', 2.8));
+}
+document.getElementById('targetA').innerHTML = towelTarget();
+document.getElementById('main').innerHTML = dishTarget(23);
+document.getElementById('small').innerHTML = dishTarget(16.5);
+document.getElementById('targetB').innerHTML = handleTarget();
+</script>
+<script src="check-line.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Towel test score sheet</title>
+<link rel="stylesheet" href="sheet.css">
+<style>
+@page { size: 11in 8.5in; margin: 0; }
+.head { display: flex; justify-content: space-between; align-items: baseline; }
+.head p { font-size: 11pt; }
+.fields { display: flex; gap: 5mm; margin: 4mm 0 2.5mm; }
+.fields div { display: flex; align-items: flex-end; font-size: 11pt; font-weight: bold; gap: 2mm; }
+.fields .blank { flex: 1; }
+table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+td, th { border: 0.25mm solid #000; padding: 0 1.2mm; font-size: 9.5pt; line-height: 1.2; }
+th { text-align: center; padding: 1.2mm 1mm; font-weight: normal; }
+th b { font-size: 12pt; }
+tbody tr { height: 11.1mm; }
+td.n { text-align: center; font-weight: bold; }
+td.pick { text-align: center; font-size: 11pt; white-space: nowrap; }
+td.pick span { margin: 0 0.9mm; }
+.try { border-left: 0.7mm solid #000; }
+td.try, th.try { border-left: 0.7mm solid #000; }
+.cell { display: flex; justify-content: space-between; align-items: baseline; white-space: nowrap; font-size: 9.5pt; }
+.box { display: inline-block; width: 4.2mm; height: 4.2mm; border: 0.35mm solid #000; vertical-align: -0.9mm; margin-right: 0.8mm; }
+.order { display: inline-block; width: 7mm; border-bottom: 0.2mm solid #000; }
+tr.total td { border-top: 0.7mm solid #000; font-weight: bold; font-size: 11pt; }
+.notes { display: flex; gap: 6mm; margin-top: 2.5mm; }
+.notes p { flex: 1; font-size: 9.5pt; line-height: 1.35; }
+</style>
+</head>
+<body>
+<div id="pages"></div>
+<script>
+// Two sides, ten objects a side, four set-ups each: 40 tries per side.
+const OBJECTS = 10;
+const SIDES = [
+  {
+    title: 'Towel ON', who: 'Follow the five fixed moves. For B use the small dish if the bare object fits inside a 33 mm circle, otherwise the main dish.', person: 'Person at the joystick',
+    setups: [['A', 'Bare', 'flat floor'], ['B', 'Bare', 'best dish'], ['C', 'Foot and ball', 'flat floor'], ['D', 'Foot and ball', 'main dish']],
+    notes: [
+      '<b>How to fill it in.</b> One row for each object. Circle its rolled line and miss. Write the try number (1 to 80) after “No.” so the order is on record. Tick Win or Lose straight after each try.',
+      '<b>Win</b> if the object ends up in or across the prize opening with all pieces attached. <b>Lose</b> otherwise. A failed attachment loses. Note any sticking or tipping separately, even if the claw wins.',
+    ],
+  },
+  {
+    title: 'Towel OFF', who: 'Aim by eye for up to 40 seconds. One drop. For F use the small dish if the bare object fits inside a 33 mm circle, otherwise the main dish.', person: 'Player',
+    setups: [['E', 'Bare', 'flat floor'], ['F', 'Bare', 'best dish'], ['G', 'Foot and ball', 'flat floor'], ['H', 'Foot and ball', 'main dish']],
+    notes: [
+      '<b>Copy</b> the objects, lines and misses from the towel-on side. The second player gets 10 practice goes first. Skip those when scoring. Keep numbering tries across both sides. Ten tries each is only a preview.',
+      '<b>Goals at 40 tries each.</b> D wins at least 38 of 40 (95%) and beats A by at least 16 wins (40 percentage points). <b>Across many homes,</b> D must beat the better of A and B by at least 10 points.',
+    ],
+  },
+];
+const field = (label, flex) => `<div style="flex:${flex}">${label}<span class="blank"></span></div>`;
+const cell = `<td class="try"><div class="cell"><span>No.<span class="order"></span></span><span><span class="box"></span>Win</span><span><span class="box"></span>Lose</span></div></td>`;
+const row = (i) => `<tr><td class="n">${i + 1}</td><td></td>
+  <td class="pick"><span>1</span> <span>2</span> <span>3</span></td><td class="pick"><span>4</span> <span>8</span> <span>12</span></td>${cell.repeat(4)}</tr>`;
+document.getElementById('pages').outerHTML = SIDES.map((side, s) => `
+  <div class="page letter-wide">
+    <div class="head"><h1>Towel test · ${side.title}</h1><p>Side ${s + 1} of 2</p></div>
+    <p style="margin-top:1mm">${side.who}</p>
+    <div class="fields">${field('Date', 2)}${field('Machine', 4)}${field(side.person, 4)}${field('Sheet no.', 1.4)}</div>
+    <table>
+      <colgroup><col style="width:7mm"><col><col style="width:18mm"><col style="width:21mm">${'<col style="width:42.5mm">'.repeat(4)}</colgroup>
+      <thead><tr><th></th><th>Object</th><th>Line<br>(circle)</th><th>Miss, mm<br>(circle)</th>
+        ${side.setups.map(([k, a, b]) => `<th class="try"><b>${k}</b><br>${a}, ${b}</th>`).join('')}</tr></thead>
+      <tbody>${Array.from({ length: OBJECTS }, (_, i) => row(i)).join('')}
+        <tr class="total"><td colspan="4" style="text-align:right">Wins out of 10</td>${side.setups.map(([k]) => `<td class="try">${k}:</td>`).join('')}</tr></tbody>
+    </table>
+    <div class="notes">${side.notes.map((n) => `<p>${n}</p>`).join('')}</div>
+    <div class="check"></div>
+  </div>`).join('');
+</script>
+<script src="check-line.js"></script>
+</body>
+</html>

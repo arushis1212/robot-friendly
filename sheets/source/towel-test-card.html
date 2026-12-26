@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Towel test card</title>
+<link rel="stylesheet" href="sheet.css">
+<style>
+@page { size: 8.5in 11in; margin: 0; }
+.top { display: flex; justify-content: space-between; gap: 6mm; border-bottom: 0.8mm solid #000; padding-bottom: 3mm; }
+.top h1 { font-size: 34pt; }
+.top p { font-size: 14pt; margin-top: 1.5mm; }
+.top svg { flex: none; }
+.step { display: flex; gap: 5mm; padding: 3mm 0; border-bottom: 0.25mm solid #000; }
+.num { flex: none; width: 14mm; height: 14mm; border-radius: 50%; border: 1mm solid #000; font-size: 24pt; font-weight: bold; text-align: center; line-height: 12mm; }
+.step h2 { font-size: 20pt; margin-bottom: 0.8mm; }
+.step p { font-size: 13.5pt; line-height: 1.3; }
+.result { border: 0.8mm solid #000; padding: 2.5mm 4mm; margin-top: 3.5mm; }
+.result p { font-size: 13.5pt; line-height: 1.35; }
+.result .big { font-size: 15pt; font-weight: bold; }
+.sub { font-size: 11pt; margin: 1.5mm 0 3mm; }
+section { margin-bottom: 3mm; }
+.setup section { margin-bottom: 2.5mm; }
+.setup .checkbox { padding-top: 2mm; }
+.checkbox { border-top: 0.25mm solid #000; padding-top: 2.4mm; }
+.pass { margin-top: 0.8mm; padding-left: 3mm; border-left: 1mm solid #000; }
+table { border-collapse: collapse; width: 100%; margin-top: 1mm; }
+td, th { border: 0.25mm solid #000; padding: 1mm 2mm; text-align: left; font-size: 10.5pt; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+</style>
+</head>
+<body>
+
+<div class="page letter">
+  <div class="top">
+    <div>
+      <h1>The towel test</h1>
+      <p>Keep these moves the same for A to D.<br>Do not peek or adjust your aim.</p>
+      <p>My machine’s timer: <span class="blank" style="width:20mm"></span> seconds.<br>Steps 2 to 5 must fit inside it.</p>
+    </div>
+    <svg width="62mm" height="49mm" viewBox="0 0 62 49" font-family="Helvetica, Arial, sans-serif" font-size="3.3">
+      <text x="31" y="3" text-anchor="middle">Your machine, seen from above</text>
+      <rect x="6" y="5" width="50" height="38" fill="none" stroke="#000" stroke-width="0.6"/>
+      <rect x="7.5" y="29.5" width="13" height="12" fill="none" stroke="#000" stroke-width="0.4" stroke-dasharray="1.2 0.8"/>
+      <text x="14" y="35" text-anchor="middle" font-weight="bold">prize</text>
+      <text x="14" y="39" text-anchor="middle" font-weight="bold">corner</text>
+      <path d="M21 29 L41 15.5" stroke="#000" stroke-width="0.9" fill="none"/>
+      <path d="M43.6 13.8 L38.6 14.9 L40.9 18.3 Z"/>
+      <circle cx="47.5" cy="11.5" r="3.4" fill="none" stroke="#000" stroke-width="0.6"/>
+      <path d="M47.5 9.3v4.4M45.3 11.5h4.4" stroke="#000" stroke-width="0.4"/>
+      <text x="54.3" y="26" text-anchor="end" font-weight="bold">object, in the</text>
+      <text x="54.3" y="30" text-anchor="end" font-weight="bold">far corner</text>
+      <text x="31" y="47.3" text-anchor="middle">front (your corners may be swapped)</text>
+    </svg>
+  </div>
+
+  <div class="step"><div class="num">1</div><div>
+    <h2>Place it, cover it, add a coin</h2>
+    <p>Unplug to load the object at its mark. Close up and restore power. Cover the windows, leaving vents and controls clear. Insert a coin.</p>
+  </div></div>
+  <div class="step"><div class="num">2</div><div>
+    <h2>Hold towards the far corner until it stops</h2>
+    <p>The claw starts at the prize corner. Push towards the opposite corner and keep holding until the claw has stopped in <b>both</b> directions. If your stick moves one way at a time, always use the same order:</p>
+    <p style="margin-top:2mm">first <span class="blank" style="width:42mm"></span> &nbsp; then <span class="blank" style="width:42mm"></span></p>
+  </div></div>
+  <div class="step"><div class="num">3</div><div>
+    <h2>Let go and wait 3 seconds</h2>
+    <p>This lets the claw stop swinging.</p>
+  </div></div>
+  <div class="step"><div class="num">4</div><div>
+    <h2>Drop, close, lift</h2>
+    <p>Press the drop button once. Many claws then close and lift by themselves. If yours does not, close it, then lift it.</p>
+  </div></div>
+  <div class="step"><div class="num">5</div><div>
+    <h2>Go back to the prize corner and open</h2>
+    <p>Hold towards the prize corner until the claw stops in both directions. Open the claw. If your machine does this step by itself, let it.</p>
+  </div></div>
+
+  <div class="result">
+    <p class="big">Now lift the towel and look.</p>
+    <p>A win means the object is in or across the prize opening with all its pieces attached. Anything else loses. Record it before you touch it.</p>
+  </div>
+  <p style="font-size:12.5pt; line-height:1.3; margin-top:3mm"><b>Towel-off tries are different.</b> For E to H, the second player looks and aims freely for up to 40 seconds (or the timer, if shorter). One drop only.</p>
+  <div class="check"></div>
+</div>
+
+<div class="page letter">
+  <h1>First evening · Four checks</h1>
+  <p class="sub">Allow about 1 hour 45 minutes. The kit is untested. Keep all small parts away from children under three.</p>
+
+  <section>
+    <h2>You need</h2>
+    <p>A toy claw machine that you steer left, right, forward and back. A towel. 40 mm ping-pong balls. Reusable putty. A kitchen scale that reads to 1 gram. Coins, tape, paper, a pen, a ruler and a small pencil sharpener. Turn off any self-adjusting grip or “win” mode.</p>
+  </section>
+  <section class="checkbox">
+    <h2>Get to know the machine (15 minutes)</h2>
+    <p>Find out how the claw steers, how long the timer runs and whether the claw goes back by itself. Fill in the blanks on the card. Measure how wide the claw opens and how far down it reaches. Use the normal loading door. <b>Unplug or remove batteries before opening. Close it before restoring power.</b></p>
+    <p class="pass">If you cannot place objects exactly through the door, choose another machine.</p>
+  </section>
+  <section class="checkbox">
+    <h2>Check 1. Does it land in the same spot? (10 minutes)</h2>
+    <p>Leave the towel off. Tape paper to the floor of the machine. Do steps 2 and 3 on the card, then drop the claw. Watch where the claw lands. Once it has returned, mark the centre of that landing on the paper. Do this 10 times. The middle of your 10 marks is <b>the spot</b>. Measure from it to the nearest wall.</p>
+    <p class="pass">Go on if all 10 marks fit inside a 10 mm circle and the spot is at least 42 mm from every wall. Otherwise change machines. The full dish needs 84 mm across.</p>
+  </section>
+  <section class="checkbox">
+    <h2>Check 2. Can it hold the ball? (25 minutes)</h2>
+    <p>Roll about 3 grams of putty into a narrow ring. Use it to stick a ball on top of the sharpener. Put the towel on and follow the card. Do 5 tries with the sharpener on the spot, then 5 tries each at 4, 8 and 12 mm off the spot, always away from the corner. The placement target sheet has the marks. That is 20 tries.</p>
+    <p class="pass">Go on if it wins at least 9 of the 10 tries at 0 and 4 mm. Losing at 8 and 12 mm is fine for now.<br>
+      If it fails, try a 25 to 30 mm bead or the printed knob, then another machine. If neither works, stop. Record any change of grip separately.</p>
+  </section>
+  <section class="checkbox">
+    <h2>Check 3. How much can it carry? (30 minutes)</h2>
+    <p>Tape coins to the sharpener. Weigh everything together, ball included. Find the heaviest load it carries 10 times out of 10. Take two thirds of that, then subtract about 10 g for the foot, ring, ball and putty. Use their actual weight once you can measure it.</p>
+    <p class="pass">If it carries 24 g, two thirds is 16 g. Subtract 10 g and the bare object limit is 6 g. Never exceed 20 g. If the limit is zero or less, stop.</p>
+  </section>
+  <section class="checkbox">
+    <h2>Check 4. Is the bare object hard enough? (25 minutes)</h2>
+    <p>Remove the ball, putty, tape and coins. Do 10 tries with the towel on and 10 by eye, with the same misses for both.</p>
+    <p class="pass">If the bare sharpener wins 9 or 10 with the towel on, it is too easy. Try four more objects another evening. If most are that easy, stop. There is no gap to show.</p>
+  </section>
+  <div class="check"></div>
+</div>
+
+<div class="page letter setup">
+  <h1>Test evening · Eight tries per object</h1>
+  <p class="sub">Allow 45 minutes to set up and practise, then about 100 minutes for 80 tries. Bring a second person, two dice, a coin, four small cards, the object list, the placement target and the score sheet.</p>
+
+  <section>
+    <h2>1. Make the kit</h2>
+    <p>Print the parts or cut the card pattern. Both dishes have an 80 mm opening. The main dish has a 46 mm floor, the small one a 33 mm floor. Smooth packing tape on the slopes and under the 44 mm foot may help it slide. Fix each floor or dish with its centre on the spot. Check the claw can reach inside.</p>
+  </section>
+  <section class="checkbox">
+    <h2>2. Draw ten different objects from the list by lot</h2>
+    <p>Each must fit inside a 40 mm circle, stand 10 to 25 mm tall, be no taller than its narrowest width and stay within the limit from Check 3 (at most 20 g). Write down any rejects and why. Keep every eligible draw, even if the foot or ball will not stick.</p>
+  </section>
+  <section class="checkbox">
+    <h2>3. Roll two dice once per object</h2>
+    <p>Keep that roll for all eight tries. On the placement target, lines 1 to 3 lead away from the far corner.</p>
+    <table>
+      <tr><th>You roll</th><th>1 or 2</th><th>3 or 4</th><th>5 or 6</th></tr>
+      <tr><td>First die · Direction</td><td>Line 1, along one wall</td><td>Line 2, diagonally</td><td>Line 3, along the other wall</td></tr>
+      <tr><td>Second die · Distance</td><td>4 mm</td><td>8 mm</td><td>12 mm</td></tr>
+    </table>
+    <p style="margin-top:1.2mm">On the flat floor, place the centre on the mark. In a dish, hold it level just above the mark and let go.</p>
+  </section>
+  <section class="checkbox">
+    <h2>4. Match each try to a letter</h2>
+    <table>
+      <tr><th></th><th>Bare object<br>Flat floor</th><th>Bare object<br>Best dish</th><th>Foot and ball<br>Flat floor</th><th>Foot and ball<br>Main dish</th></tr>
+      <tr><td><b>Towel on</b>, fixed steps</td><td><b>A</b></td><td><b>B</b></td><td><b>C</b></td><td><b>D</b></td></tr>
+      <tr><td><b>Towel off</b>, player aims</td><td><b>E</b></td><td><b>F</b></td><td><b>G</b></td><td><b>H</b></td></tr>
+    </table>
+    <p style="margin-top:1.2mm"><b>B and F.</b> If the bare object fits inside a 33 mm circle, use the small dish. Otherwise use the main dish.<br>
+    <b>C, D, G and H.</b> Use putty to fix the foot below the object and the 40 mm ball above it, all centred. Cradle the ball in the printed ring or a ring of putty.</p>
+  </section>
+  <section class="checkbox">
+    <h2>5. Mix the order and play</h2>
+    <p>Make four cards, one for each combination of flat or dish and towel on or off. For each object, toss a coin. Heads means foot and ball first, tails means bare first. Shuffle the four cards and follow them, then switch the object to its other form, shuffle again and repeat.</p>
+    <p style="margin-top:1mm">The second player gets 10 practice goes before E to H and keeps prizes after testing. Record every try. A failed attachment loses. Note any sticking or tipping separately. Never replace an object.</p>
+  </section>
+  <section class="checkbox">
+    <h2>6. Compare win percentages</h2>
+    <p>At 40 tries each, D needs at least 95% wins and a lead of at least 40 points over A. The third goal is for D to beat the better of A and B by at least 10 points. That needs many homes. Ten tries each is a preview.</p>
+  </section>
+  <div class="check"></div>
+</div>
+<script src="check-line.js"></script>
+</body>
+</html>

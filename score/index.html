@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Score page: towel test and handle test</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --ground: #f3f6f5;
+    --surface: #ffffff;
+    --ink: #15211d;
+    --quiet: #51605a;
+    --rule: #cfd8d4;
+    --edge: #7c8b85;
+    --win: #1a5da6;
+    --win-soft: #d5e5f6;
+    --lose: #a03f17;
+    --on-strong: #ffffff;
+    --track: #dfe6e3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101614;
+      --surface: #19211e;
+      --ink: #e7efeb;
+      --quiet: #a5b3ad;
+      --rule: #35423d;
+      --edge: #7d8d86;
+      --win: #82bcf2;
+      --win-soft: #234463;
+      --lose: #f2a27a;
+      --on-strong: #0d1512;
+      --track: #2c3834;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .page { max-width: 68rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+  h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 .25rem; }
+  h2 { font-size: 1.15rem; line-height: 1.3; margin: 0 0 .75rem; }
+  h3 { font-size: .95rem; margin: 1rem 0 .5rem; }
+  p { margin: 0 0 .75rem; }
+  .quiet { color: var(--quiet); }
+  .small { font-size: .9rem; }
+  .question { font-size: 1.05rem; max-width: 46rem; }
+  :focus-visible { outline: 3px solid var(--win); outline-offset: 2px; }
+
+  [role="tablist"] { display: flex; gap: .25rem; margin: 1rem 0; border-bottom: 2px solid var(--rule); }
+  [role="tab"] {
+    font: inherit; font-weight: 600; color: var(--quiet); background: none; border: 0;
+    border-bottom: 4px solid transparent; margin-bottom: -2px; padding: .6rem 1rem; min-height: 2.75rem; cursor: pointer;
+  }
+  [role="tab"][aria-selected="true"] { color: var(--ink); border-bottom-color: var(--win); }
+
+  .layout { display: grid; gap: 1rem; }
+  .block { background: var(--surface); border: 1px solid var(--rule); border-radius: .6rem; padding: 1rem; min-width: 0; }
+  .column { display: grid; gap: 1rem; align-content: start; min-width: 0; }
+
+  summary { cursor: pointer; font-size: 1.15rem; font-weight: 700; }
+  details[open] > summary { margin-bottom: .75rem; }
+  .overall { font-weight: 600; border-left: 4px solid var(--edge); padding-left: .75rem; }
+  .overall[data-status="pass"] { border-color: var(--win); }
+  .overall[data-status="fail"] { border-color: var(--lose); }
+  .lines { list-style: none; margin: 0; padding: 0; }
+  .lines li { border-top: 1px solid var(--rule); padding: .7rem 0; }
+  .lines p { margin: 0; }
+  .lines .measure { color: var(--quiet); font-size: .9rem; margin-top: .2rem; }
+  .status { font-weight: 700; }
+  [data-status="pass"] > p > .status { color: var(--win); }
+  [data-status="fail"] > p > .status { color: var(--lose); }
+
+  fieldset { border: 0; margin: 0 0 1rem; padding: 0; min-width: 0; }
+  legend { padding: 0; font-weight: 600; margin-bottom: .4rem; }
+  .setups { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .setup {
+    position: relative; display: grid; grid-template-columns: 1.15rem 1fr; gap: 0 .5rem; align-content: start;
+    border: 1px solid var(--edge); border-radius: .5rem; padding: .55rem .6rem; cursor: pointer; line-height: 1.3;
+  }
+  .setup input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .setup:has(input:checked) { border-color: var(--win); box-shadow: inset 0 0 0 2px var(--win); background: var(--win-soft); }
+  .setup:has(input:focus-visible) { outline: 3px solid var(--win); outline-offset: 2px; }
+  .letter { font-weight: 800; font-size: 1.15rem; line-height: 1.15; }
+  .setup .count { grid-column: 2; color: var(--quiet); font-size: .85rem; }
+  .setup:has(input:checked) .count { color: var(--ink); }
+
+  .field { display: block; font-weight: 600; margin-bottom: .3rem; }
+  input[type="text"] {
+    font: inherit; width: 100%; min-height: 2.75rem; padding: .4rem .7rem; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--edge); border-radius: .5rem;
+  }
+  input[type="text"]::placeholder { color: var(--quiet); opacity: 1; }
+  /* Room for the .press block below, which can grow to about 16rem on a narrow screen. */
+  input[type="text"], .setup input { scroll-margin-bottom: 17rem; }
+  .press { background: var(--surface); padding: .75rem 0 .5rem; }
+  .press.is-ready { position: sticky; bottom: 0; }
+  .now { font-weight: 600; margin-bottom: .5rem; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  button { font: inherit; touch-action: manipulation; }
+  .big {
+    min-height: 4.75rem; font-size: 1.5rem; font-weight: 700; border: 0; border-radius: .6rem;
+    color: var(--on-strong); cursor: pointer;
+  }
+  .win { background: var(--win); }
+  .lose { background: var(--lose); }
+  .big:active { transform: scale(.98); }
+  .plain {
+    min-height: 2.75rem; padding: .4rem 1rem; font-weight: 600; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--edge); border-radius: .5rem; cursor: pointer;
+  }
+  .second { width: 100%; margin-top: .6rem; border-color: var(--win); }
+  .danger { color: var(--lose); border-color: var(--lose); }
+  button:disabled { background: var(--track); color: var(--quiet); border-color: transparent; cursor: not-allowed; }
+  .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .last { flex: 1 1 12rem; margin: 0; overflow-wrap: anywhere; }
+
+  .range { border-top: 1px solid var(--rule); padding: .7rem 0; }
+  .range p { margin: 0; }
+  .range .head { display: flex; justify-content: space-between; gap: 1rem; }
+  .range .won { font-weight: 700; white-space: nowrap; }
+  .bar { position: relative; height: 1.25rem; margin: .3rem .5rem; }
+  .bar::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--track); }
+  .bar span { position: absolute; top: 50%; }
+  .bar .spread { height: .6rem; margin-top: -.3rem; background: var(--win-soft); border: 1px solid var(--win); border-radius: .3rem; }
+  .bar .dot { width: .8rem; height: .8rem; margin: -.4rem 0 0 -.4rem; background: var(--win); border-radius: 50%; border: 2px solid var(--surface); }
+  .bar .goal { height: 1.25rem; margin-top: -.625rem; border-left: 2px dashed var(--lose); }
+  .scale { display: grid; grid-template-columns: repeat(3, 1fr); color: var(--quiet); font-size: .8rem; margin: 0 .3rem .2rem; }
+  .scale :nth-child(2) { text-align: center; }
+  .scale :nth-child(3) { text-align: right; }
+
+  .notes { padding-left: 1.1rem; margin: 0; }
+  .notes li { margin-bottom: .4rem; }
+  .message { min-height: 1.5rem; margin: .75rem 0 0; font-weight: 600; white-space: pre-line; overflow-wrap: anywhere; }
+  .warning { border: 2px solid var(--lose); border-radius: .5rem; padding: .7rem 1rem; }
+  dialog {
+    max-width: 26rem; width: calc(100% - 2rem); color: var(--ink); background: var(--surface);
+    border: 1px solid var(--edge); border-radius: .6rem; padding: 1.25rem;
+  }
+  dialog::backdrop { background: rgb(0 0 0 / .55); }
+  dialog .row { justify-content: flex-end; }
+
+  @media (min-width: 56rem) {
+    .page { padding-top: 2rem; }
+    .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto 1fr; align-items: start; }
+    .layout > .scoring { grid-column: 1; grid-row: 1 / span 2; }
+    .layout > .pass-lines { grid-column: 2; grid-row: 1; }
+    .layout > .ranges { grid-column: 2; grid-row: 2; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Score page</h1>
+    <p class="quiet">Pick a set-up, make a try, then tap Win or Lose. Results stay in this browser and are not sent anywhere.</p>
+  </header>
+  <noscript><p class="warning">This page needs JavaScript to keep score.</p></noscript>
+  <p class="warning" id="warning" role="alert" hidden></p>
+  <main id="main"></main>
+</div>
+
+<dialog id="ask" aria-labelledby="ask-title" aria-describedby="ask-text">
+  <form method="dialog">
+    <h2 id="ask-title"></h2>
+    <p id="ask-text"></p>
+    <div class="row">
+      <button class="plain" value="no" autofocus>Keep them</button>
+      <button class="plain danger" value="yes" id="ask-yes"></button>
+    </div>
+  </form>
+</dialog>
+
+<script src="score.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const STORE_KEY = 'robot-friendly-scores-v1';
+  const BROKEN_KEY = `${STORE_KEY}-unreadable`;
+  const DOUBLE_TAP_MS = 500;
+  const MAX_FILE_BYTES = 2000000;
+  const RESULT_WORDS = { win: 'win', lose: 'lose', 'second-win': 'won on the second grab' };
+  const STATUS_WORDS = { waiting: 'Not judged yet.', pass: 'Passed.', fail: 'Missed.' };
+
+  const warning = document.getElementById('warning');
+  if (!window.Score) {
+    warning.hidden = false;
+    warning.textContent = 'The file score.js is missing. Keep it in the same folder as this page.';
+    return;
+  }
+  const tests = Object.values(Score.SETTINGS.tests);
+
+  /* ---------- small helpers ---------- */
+
+  /** Makes an element. Text always goes in as text, so nothing a person types can run. */
+  function make(tag, props = {}, ...children) {
+    const element = document.createElement(tag);
+    for (const [name, value] of Object.entries(props)) {
+      if (name === 'text') element.textContent = value;
+      else if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
+      else if (typeof value === 'boolean') element.toggleAttribute(name, value);
+      else element.setAttribute(name, value);
+    }
+    element.append(...children);
+    return element;
+  }
+
+  function number(value) {
+    return String(Math.round(value * 10) / 10).replace('-', '\u2212');
+  }
+
+  function plural(count, word) {
+    return `${count} ${count === 1 ? word : word.replace(/y$/, 'ie') + 's'}`;
+  }
+
+  function warn(text) {
+    warning.textContent = text;
+    warning.hidden = text === '';
+  }
+
+  function ask(title, text, action) {
+    const dialog = document.getElementById('ask');
+    document.getElementById('ask-title').textContent = title;
+    document.getElementById('ask-text').textContent = text;
+    document.getElementById('ask-yes').textContent = action;
+    dialog.returnValue = 'no';
+    dialog.showModal();
+    return new Promise((resolve) => {
+      dialog.addEventListener('close', () => resolve(dialog.returnValue === 'yes'), { once: true });
+    });
+  }
+
+  /* ---------- keeping results between visits ---------- */
+
+  function emptyResults() {
+    return Object.fromEntries(tests.map((test) => [test.id, []]));
+  }
+
+  function readStore() {
+    let text = null;
+    try {
+      text = localStorage.getItem(STORE_KEY);
+      if (text === null) return emptyResults();
+      const saved = JSON.parse(text);
+      const problems = tests.flatMap((test) => Score.checkTries(saved[test.id], test));
+      if (problems.length > 0) throw new Error(problems[0]);
+      return Object.fromEntries(tests.map((test) => [test.id, saved[test.id]]));
+    } catch (error) {
+      if (text === null) {
+        warn('This browser will not keep results for this page. Save a CSV before you close it.');
+        return emptyResults();
+      }
+      try { localStorage.setItem(BROKEN_KEY, text); } catch (_) { /* no room for a copy: the warning below still shows */ }
+      warn('The results kept in this browser could not be read, so the page starts empty. If you saved a CSV, load it.');
+      return emptyResults();
+    }
+  }
+
+  function writeStore(results) {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(results));
+    } catch (error) {
+      warn('This browser could not keep the latest results. Save a CSV now, before you close the page.');
+    }
+  }
+
+  let results = readStore();
+
+  function setTries(testId, tries) {
+    results = { ...results, [testId]: tries };
+    writeStore(results);
+    panels[testId].update();
+  }
+
+  /* ---------- pass lines ---------- */
+
+  function measureText(line, judged) {
+    if (judged.value === null) return '';
+    const spread = `95% range ${number(judged.low)} to ${number(judged.high)}`;
+    return line.kind === 'share'
+      ? `So far: ${number(judged.value)} percent (${spread}).`
+      : [
+        `Gap ${line.better} minus ${judged.comparedWith} so far: ${number(judged.value)} points (${spread}).`,
+        Score.comparisonInWords(line, judged),
+      ].filter(Boolean).join(' ');
+  }
+
+  function followUpText(line, judged) {
+    if (judged.status === 'fail') return line.ifFails;
+    if (judged.status === 'waiting') {
+      return `Still to do: ${judged.stillNeeded.map((need) => `${need.tries} in ${need.setup}`).join(', ')}.`;
+    }
+    return judged.isRangeClear ? '' : 'The range still crosses the target. More evidence is needed.';
+  }
+
+  function overallText(test, { overall, paired }) {
+    if (overall === 'waiting' && test.id === 'handle') {
+      return 'Preliminary until all 20 named objects have four tries in each of A to F. Supervise every move.';
+    }
+    if (overall === 'waiting') {
+      return `Keep recording. Each comparison needs ${test.plannedTries} tries per set-up.`;
+    }
+    const verdict = overall === 'pass' ? 'met the targets' : 'missed at least one target';
+    if (test.id === 'towel') {
+      return `This sample ${verdict} for lines 1 and 2. Line 3 is a preview only. One home cannot settle it.`;
+    }
+    if (!paired) {
+      return `Preliminary counts only. The sample ${verdict} treating tries as separate. Check for 20 named objects with four tries in each of A to F.`;
+    }
+    return `The paired comparison ${verdict} for lines 1 to 4. Lines 2 to 6 use 95% ranges across 20 objects. An identical gap on every object gives a zero-width range, which does not imply certainty.`;
+  }
+
+  function buildPassLines(test) {
+    const share = test.passLines.find((line) => line.kind === 'share');
+    const winsForPass = Math.ceil((share.atLeast * test.plannedTries) / 100);
+    const runs = Score.perfectRunsNeeded(share.atLeast / 100);
+    const overall = make('p', { class: 'overall' });
+    const list = make('ul', { class: 'lines' });
+    const isWide = window.matchMedia('(min-width: 56rem)').matches;
+    const details = make('details', { open: isWide },
+      make('summary', { text: 'Pass lines, set before the first try' }),
+      list,
+      make('p', {
+        class: 'small quiet',
+        text: `Targets use unrounded values. Winning ${winsForPass} of ${test.plannedTries} meets line ${share.id}, but it does not prove a true rate of ${share.atLeast} percent. `
+          + `For a one-sided 95% check, plan ${runs} independent tries at a fixed success rate and require every one to win. A streak picked afterwards does not count.`,
+      }));
+    const element = make('section', { class: 'block pass-lines' }, overall, details);
+
+    function update(tries) {
+      const judged = Score.verdict(tries, test);
+      overall.dataset.status = judged.overall;
+      overall.textContent = overallText(test, judged);
+      list.replaceChildren(...judged.lines.map((result, i) => {
+        const line = test.passLines[i];
+        const preview = test.id === 'handle' ? !judged.paired : !line.headline;
+        const prefix = preview && result.status !== 'waiting' ? 'Preliminary. ' : '';
+        const measured = [measureText(line, result), followUpText(line, result)].filter(Boolean).join(' ');
+        return make('li', { 'data-status': result.status },
+          make('p', {},
+            make('strong', { text: `${line.id}. ` }),
+            line.text),
+          make('p', { class: 'measure' },
+            make('span', { class: 'status', text: prefix + STATUS_WORDS[result.status] }), ` ${measured}`));
+      }));
+    }
+    return { element, update };
+  }
+
+  /* ---------- counts and ranges ---------- */
+
+  function buildRange(test, setup, groupName) {
+    const goal = test.passLines.find((line) => line.kind === 'share' && line.setup === setup.id);
+    const won = make('span', { class: 'won' });
+    const words = make('p', { class: 'small quiet' });
+    const spread = make('span', { class: 'spread' });
+    const dot = make('span', { class: 'dot' });
+    const bar = make('div', { class: 'bar', 'aria-hidden': 'true' }, spread, dot);
+    if (goal) {
+      const mark = make('span', { class: 'goal' });
+      mark.style.left = `${goal.atLeast}%`;
+      bar.append(mark);
+    }
+    const element = make('div', { class: 'range' },
+      make('p', { class: 'head' }, make('span', {}, make('strong', { text: `${setup.id} ` }), setup.name), won),
+      bar, words);
+    element.setAttribute('role', 'group');
+    element.setAttribute('aria-label', `${setup.id}, ${setup.name}. ${groupName}`);
+
+    function update(tries) {
+      const count = Score.tally(tries, setup.id);
+      const seconds = Score.tally(tries, setup.id, true).wins - count.wins;
+      const range = Score.wilsonRange(count.wins, count.tries);
+      const hasTries = count.tries > 0;
+      won.textContent = hasTries ? `won ${count.wins} of ${count.tries}` : '';
+      spread.hidden = !hasTries;
+      dot.hidden = !hasTries;
+      spread.style.left = `${100 * range.low}%`;
+      spread.style.width = `${100 * (range.high - range.low)}%`;
+      dot.style.left = hasTries ? `${(100 * count.wins) / count.tries}%` : '0';
+      const extra = seconds > 0 ? ` Another ${seconds} won on the second grab.` : '';
+      words.textContent = Score.rangeInWords(count.wins, count.tries) + extra;
+    }
+    return { element, update };
+  }
+
+  function buildRanges(test) {
+    const rows = test.groups.flatMap((group) => group.setups.map((setup) => buildRange(test, setup, group.name)));
+    const rowsLeft = [...rows];
+    const groups = test.groups.flatMap((group) => [
+      make('h3', { text: group.name }),
+      make('div', { class: 'scale', 'aria-hidden': 'true' },
+        make('span', { text: '0' }), make('span', { text: '50' }), make('span', { text: '100 percent' })),
+      ...rowsLeft.splice(0, group.setups.length).map((row) => row.element),
+    ]);
+    const extras = test.alsoShown.map((line) => ({ line, words: make('p', { class: 'small quiet' }) }));
+    const element = make('section', { class: 'block ranges' },
+      make('h2', { text: 'Counts and 95% ranges' }),
+      make('p', {
+        class: 'small quiet',
+        text: 'The dot is what you saw. The band shows a 95% Wilson interval assuming independent tries. The dashed mark is the pass line for D.',
+      }),
+      ...groups,
+      ...(extras.length > 0 ? [make('h3', { text: 'Shown, but not judged here' })] : []),
+      ...extras.map(({ line, words }) => make('div', { class: 'range' }, make('p', { text: line.text }), words)),
+      make('h3', { text: 'What these numbers cannot tell you' }),
+      make('ul', { class: 'notes small quiet' },
+        ...[...test.notes, 'Tries with the same object, person or machine are partly alike, so intervals that treat tries as independent can be misleading.']
+          .map((text) => make('li', { text }))));
+
+    function update(tries) {
+      rows.forEach((row) => row.update(tries));
+      extras.forEach(({ line, words }) => {
+        const measured = Score.measureLine(tries, line);
+        words.textContent = measured.value === null ? 'Needs tries in both set-ups.' : measureText(line, measured);
+      });
+    }
+    return { element, update };
+  }
+
+  /* ---------- scoring ---------- */
+
+  function buildPicker(test, onPick) {
+    const counts = new Map();
+    const element = make('div', {}, ...test.groups.map((group) => make('fieldset', {},
+      make('legend', { text: group.name }),
+      make('div', { class: 'setups' }, ...group.setups.map((setup) => {
+        const count = make('span', { class: 'count' });
+        counts.set(setup.id, count);
+        return make('label', { class: 'setup' },
+          make('input', { type: 'radio', name: `${test.id}-setup`, value: setup.id, onchange: () => onPick(setup) }),
+          make('span', { class: 'letter', text: setup.id }),
+          make('span', { text: setup.name }),
+          count);
+      })))));
+
+    function update(tries) {
+      counts.forEach((count, id) => {
+        count.textContent = `${Score.tally(tries, id).tries} of ${test.plannedTries} tries`;
+      });
+    }
+    return { element, update };
+  }
+
+  function buildScoring(test) {
+    let picked = null;
+    let lastTap = -Infinity;
+    const currentTries = () => results[test.id];
+    const picker = buildPicker(test, (setup) => { picked = setup; update(currentTries()); });
+    const names = make('datalist', { id: `${test.id}-objects` });
+    const objectBox = make('input', {
+      type: 'text', id: `${test.id}-object`, list: `${test.id}-objects`, autocomplete: 'off',
+      maxlength: String(Score.SETTINGS.maxObjectName), placeholder: 'for example: bottle cap',
+    });
+    const now = make('p', { class: 'now', id: `${test.id}-now` });
+    const winButton = make('button', { type: 'button', class: 'big win', text: 'Win', onclick: () => record('win') });
+    const loseButton = make('button', { type: 'button', class: 'big lose', text: 'Lose', onclick: () => record('lose') });
+    const secondButton = make('button', {
+      type: 'button', class: 'plain second', text: 'Won on the second grab', onclick: () => record('second-win'),
+    });
+    const press = make('div', { class: 'press' },
+      now, make('div', { class: 'pair' }, winButton, loseButton), secondButton);
+    const last = make('p', { class: 'last small' });
+    const undoButton = make('button', { type: 'button', class: 'plain', text: 'Undo last try', onclick: undo });
+    const said = make('p', { class: 'message small', role: 'status' });
+
+    function record(result) {
+      if (!picked) return;
+      if (currentTries().length >= Score.SETTINGS.maxTries) {
+        said.textContent = 'This page is full. Save a CSV, then clear the results.';
+        return;
+      }
+      const time = performance.now();
+      if (time - lastTap < DOUBLE_TAP_MS) return;
+      lastTap = time;
+      const entry = { setup: picked.id, object: Score.cleanObjectName(objectBox.value), result };
+      setTries(test.id, [...currentTries(), entry]);
+      said.textContent = `Saved: ${describe(entry)}.`;
+    }
+
+    function undo() {
+      const removed = currentTries().at(-1);
+      if (!removed) return;
+      setTries(test.id, currentTries().slice(0, -1));
+      said.textContent = `Undone: ${describe(removed)}.`;
+      if (undoButton.disabled) winButton.focus();
+    }
+
+    function describe(entry) {
+      return `${entry.setup}, ${entry.object || 'no object name'}, ${RESULT_WORDS[entry.result]}`;
+    }
+
+    function nowText(tries) {
+      if (!picked) return 'Pick a set-up above to start.';
+      const { tries: done } = Score.tally(tries, picked.id);
+      const label = `Scoring ${picked.id}: ${picked.name.charAt(0).toLowerCase()}${picked.name.slice(1)}.`;
+      return done < test.plannedTries
+        ? `${label} Try ${done + 1} of ${test.plannedTries}.`
+        : `${label} All ${test.plannedTries} planned tries are done. Adding more after seeing the score is less fair.`;
+    }
+
+    function update(tries) {
+      picker.update(tries);
+      now.textContent = nowText(tries);
+      [winButton, loseButton, secondButton].forEach((button) => { button.disabled = !picked; });
+      press.classList.toggle('is-ready', Boolean(picked));
+      secondButton.hidden = !(picked && picked.allowsSecondGrab);
+      undoButton.disabled = tries.length === 0;
+      last.textContent = tries.length === 0
+        ? 'No tries yet.'
+        : `Last of ${plural(tries.length, 'try')}: ${describe(tries.at(-1))}.`;
+      const used = [...new Set(tries.map((entry) => entry.object).filter(Boolean))];
+      names.replaceChildren(...used.map((value) => make('option', { value })));
+    }
+
+    const element = make('section', { class: 'block' },
+      make('h2', { text: 'Score a try' }),
+      picker.element,
+      make('label', { class: 'field', for: `${test.id}-object`, text: 'Object name' }),
+      objectBox, names,
+      press,
+      make('p', { class: 'small quiet', text: `A win means ${test.winMeans}` }),
+      make('div', { class: 'row' }, last, undoButton),
+      said);
+    return { element, update };
+  }
+
+  /* ---------- files ---------- */
+
+  // Without the byte mark at the front, some spreadsheets garble letters such as é.
+  function saveFile(test) {
+    const blob = new Blob(['\uFEFF', Score.toCsv(results[test.id], test)], { type: 'text/csv;charset=utf-8' });
+    const link = make('a', { href: URL.createObjectURL(blob), download: `${test.id}-test-scores.csv` });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  }
+
+  async function loadFile(file, say) {
+    if (file.size > MAX_FILE_BYTES) return say('That file is too big to be a score file. Nothing was changed.');
+    const loaded = Score.fromCsv(await file.text());
+    if (loaded.errors.length > 0) {
+      const more = loaded.errors.length > 3 ? `\nAnd ${loaded.errors.length - 3} more.` : '';
+      return say(`Nothing was loaded.\n${loaded.errors.slice(0, 3).join('\n')}${more}`);
+    }
+    const test = Score.SETTINGS.tests[loaded.testId];
+    const existing = results[test.id].length;
+    const isAgreed = existing === 0 || await ask(
+      `Replace ${plural(existing, 'try')}?`,
+      `The file has ${plural(loaded.tries.length, 'try')} for the ${test.name.toLowerCase()}. They will replace the ones on this page. This cannot be undone.`,
+      'Replace them');
+    if (!isAgreed) return say('Nothing was changed.');
+    setTries(test.id, loaded.tries);
+    showTest(test.id);
+    return panels[test.id].say(`Loaded ${plural(loaded.tries.length, 'try')} into the ${test.name.toLowerCase()}.`);
+  }
+
+  function buildFiles(test) {
+    const message = make('p', { class: 'message small', role: 'status' });
+    const say = (text) => { message.textContent = text; };
+    const picker = make('input', {
+      type: 'file', accept: '.csv,text/csv', hidden: true,
+      onchange: async () => {
+        const [file] = picker.files;
+        if (!file) return;
+        try {
+          await loadFile(file, say);
+        } catch (error) {
+          say('That file could not be read. Nothing was changed.');
+        }
+        picker.value = '';
+      },
+    });
+    const save = make('button', {
+      type: 'button', class: 'plain', text: 'Save as CSV',
+      onclick: () => { saveFile(test); say('The CSV was handed to your browser to save.'); },
+    });
+    const load = make('button', { type: 'button', class: 'plain', text: 'Load a CSV', onclick: () => picker.click() });
+    const clear = make('button', { type: 'button', class: 'plain danger', text: 'Clear', onclick: clearAll });
+
+    async function clearAll() {
+      const count = results[test.id].length;
+      const isAgreed = await ask(`Clear ${plural(count, 'try')}?`,
+        `This removes every ${test.name.toLowerCase()} result from this browser and cannot be undone. Save a CSV first if you may want them.`,
+        'Clear them');
+      if (!isAgreed) return;
+      setTries(test.id, []);
+      say('Cleared.');
+      load.focus();
+    }
+
+    const element = make('section', { class: 'block' },
+      make('h2', { text: 'Keep your results' }),
+      make('div', { class: 'row' }, save, load, clear, picker),
+      message);
+    return {
+      element, say,
+      update(tries) {
+        save.disabled = tries.length === 0;
+        clear.disabled = tries.length === 0;
+      },
+    };
+  }
+
+  /* ---------- tabs ---------- */
+
+  function buildPanel(test) {
+    const lines = buildPassLines(test);
+    const scoring = buildScoring(test);
+    const files = buildFiles(test);
+    const ranges = buildRanges(test);
+    const element = make('div', { role: 'tabpanel', id: `panel-${test.id}`, 'aria-labelledby': `tab-${test.id}` },
+      make('p', { class: 'question', text: test.question }),
+      make('div', { class: 'layout' },
+        lines.element,
+        make('div', { class: 'column scoring' }, scoring.element, files.element),
+        ranges.element));
+    const tab = make('button', {
+      type: 'button', role: 'tab', id: `tab-${test.id}`, 'aria-controls': `panel-${test.id}`,
+      text: test.name, onclick: () => showTest(test.id),
+    });
+    return {
+      element, tab,
+      say: files.say,
+      update: () => [lines, scoring, files, ranges].forEach((part) => part.update(results[test.id])),
+    };
+  }
+
+  function showTest(testId) {
+    tests.forEach(({ id }) => {
+      const isShown = id === testId;
+      panels[id].element.hidden = !isShown;
+      panels[id].tab.setAttribute('aria-selected', String(isShown));
+      panels[id].tab.tabIndex = isShown ? 0 : -1;
+    });
+  }
+
+  function moveBetweenTabs(event) {
+    const at = tests.findIndex(({ id }) => panels[id].tab === event.target);
+    const next = {
+      ArrowRight: (at + 1) % tests.length,
+      ArrowLeft: (at - 1 + tests.length) % tests.length,
+      Home: 0,
+      End: tests.length - 1,
+    }[event.key];
+    if (at < 0 || next === undefined) return;
+    event.preventDefault();
+    showTest(tests[next].id);
+    panels[tests[next].id].tab.focus();
+  }
+
+  const panels = Object.fromEntries(tests.map((test) => [test.id, buildPanel(test)]));
+  document.getElementById('main').append(
+    make('div', { role: 'tablist', 'aria-label': 'Which test', onkeydown: moveBetweenTabs },
+      ...tests.map((test) => panels[test.id].tab)),
+    ...tests.map((test) => panels[test.id].element));
+  tests.forEach((test) => panels[test.id].update());
+  showTest(tests[0].id);
+
+  // Another tab with this page open may add tries. Follow it, so neither overwrites the other.
+  window.addEventListener('storage', (event) => {
+    if (event.key !== STORE_KEY && event.key !== null) return;
+    results = readStore();
+    tests.forEach((test) => panels[test.id].update());
+  });
+})();
+</script>
+</body>
+</html>

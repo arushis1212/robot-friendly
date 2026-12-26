@@ -1,0 +1,21 @@
+name: Suggest an object
+description: Name a small everyday thing you think will beat the design.
+title: "Object: "
+labels: ["object"]
+body:
+  - type: input
+    id: object
+    attributes:
+      label: What is it?
+      placeholder: "Example: a wrapped sweet"
+    validations:
+      required: true
+  - type: input
+    id: size
+    attributes:
+      label: Rough size and weight
+      description: It should fit inside a 40 mm circle, stand 10 to 25 mm tall, be no taller than its narrowest width and weigh 20 g or less.
+  - type: textarea
+    id: why
+    attributes:
+      label: Why will it be hard?

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card pattern for the towel test</title>
+<link rel="stylesheet" href="sheet.css">
+<style>
+@page { size: 8.5in 11in; margin: 0; }
+header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2mm; }
+header b { font-size: 10pt; }
+.pattern { position: absolute; left: 10mm; top: 38mm; }
+.key { position: absolute; left: 11mm; right: 11mm; top: 148mm; display: flex; justify-content: space-between;
+  border-block: .35mm solid; padding: 2.3mm 0; font-size: 10pt; }
+.key span { display: flex; align-items: center; gap: 2mm; }
+.key i { width: 12mm; display: inline-block; border-top: .5mm solid; }
+.key .fold { border-top: .4mm dashed; }
+.key .join { border-top: .5mm dotted; }
+.steps { position: absolute; left: 11mm; right: 11mm; top: 165mm; display: grid;
+  grid-template-columns: 1fr 1fr; gap: 7mm; }
+h2 { font-size: 13pt; }
+.step svg { margin-bottom: 2mm; display: block; width: 62mm; height: 14mm; }
+p { font-size: 10.5pt; line-height: 1.3; }
+.use { position: absolute; left: 104mm; right: 11mm; top: 165mm; }
+.use p { margin-bottom: 3mm; }
+.small { position: absolute; left: 139mm; right: 12mm; top: 96mm; }
+#flat { position: absolute; left: 12mm; top: 163mm; }
+</style>
+</head>
+<body>
+<div class="page letter">
+  <header><h1>Make a dish from card</h1><b>1 / 2 &nbsp; MAIN DISH + FOOT</b></header>
+  <p><b>This card version has never been tried.</b> Print both pages on paper. Check both scales before cutting. Glue the paper flat to thin cereal-box card and let it dry. Have an adult do the cutting with scissors.</p>
+  <div id="main" class="pattern"></div>
+  <div class="key">
+    <span><i></i>Cut the heavy outline</span>
+    <span><i class="fold"></i>Fold at the dashes</span>
+    <span><i class="join"></i>Match the seam at the dots</span>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <svg viewBox="0 0 62 14" fill="none" stroke="#000" stroke-width=".55">
+        <path d="M1 13L1 1H38V13L32 13L30 7L28 13H22L20 7L18 13H12L10 7L8 13Z"/>
+        <path d="M1 7H38" stroke-dasharray="1.5 1"/>
+        <path d="M45 4L51 10L57 4M51 10V1"/>
+      </svg>
+      <h2>1 &nbsp; Cut and crease</h2>
+      <p>Keep the long glue tab and all the little tabs. Cut out the V shapes between them. Bend the little tabs towards the printed side along the dashed line.</p>
+    </div>
+    <div class="step">
+      <svg viewBox="0 0 62 14" fill="none" stroke="#000" stroke-width=".55">
+        <ellipse cx="21" cy="3.7" rx="20" ry="3.2"/>
+        <path d="M1 3.7L9.5 11Q21 15 32.5 11L41 3.7M21 7V13"/>
+        <path d="M25 7L24 12.7M47 4H58L54 1M58 4L54 7" stroke-dasharray="1.2 .7"/>
+      </svg>
+      <h2>2 &nbsp; Join the ends</h2>
+      <p>Curve the wall with the print inside. Glue the long tab <b>outside</b>, behind the opposite straight edge. Align that edge with the dotted line. The top should measure 80 mm across.</p>
+    </div>
+    <div class="step">
+      <svg viewBox="0 0 62 14" fill="none" stroke="#000" stroke-width=".55">
+        <path d="M1 5L9.5 13H16M41 5L32.5 13H26M21 3V10L18 7M21 10L24 7"/>
+        <path d="M9.5 1H32.5" stroke-width="1.3"/>
+      </svg>
+      <h2>3 &nbsp; Glue in the floor</h2>
+      <p>Set the wall on a flat surface, little tabs pointing in. Glue the matching round floor on top of the tabs, cross facing up. Press flat until dry. Repeat steps 1 to 3 for the small dish on page 2.</p>
+    </div>
+    <div class="step">
+      <svg viewBox="0 0 62 14" fill="none" stroke="#000" stroke-width=".55">
+        <path d="M1 3L9.5 13H32.5L41 3"/>
+        <path d="M10 11.5H32" stroke-width="1.2"/>
+        <rect x="16" y="7.2" width="10" height="3.4"/>
+        <circle cx="21" cy="3.7" r="3.2"/>
+      </svg>
+      <h2>4 &nbsp; Finish the foot</h2>
+      <p>Cover the underside of the foot and both dish slopes with smooth packing tape. Avoid ridges. Check that the foot lies flat in the main dish. If the card bends, glue on a second copy of the foot.</p>
+    </div>
+  </div>
+  <div class="check"></div>
+</div>
+<div class="page letter">
+  <header><h1>Make the second dish</h1><b>2 / 2 &nbsp; SMALL DISH + FLAT FLOOR</b></header>
+  <p>Both dishes have an 80 mm opening. The small dish has a narrower floor for smaller bare objects. Use the same type of card, tape and glue for both. The sizes are targets. Card and glue can change the fit.</p>
+  <div id="small" class="pattern"></div>
+  <div class="small">
+    <h2>Small dish</h2>
+    <p>Follow steps 1 to 3 on page 1. The 33 mm disc belongs inside this wall. The big 84 mm disc below stays separate.</p>
+  </div>
+  <div class="key">
+    <span><i></i>Cut the heavy outline</span>
+    <span><i class="fold"></i>Fold at the dashes</span>
+    <span><i class="join"></i>Match the seam at the dots</span>
+  </div>
+  <div id="flat"></div>
+  <div class="use">
+    <h2>5 &nbsp; Cut out the flat floor</h2>
+    <p>Cut only the thick outer circle. Add a layer of scrap card underneath to match the height of the dish floors on their tabs. Use the thin rings to check your objects from above before adding the paper targets.</p>
+    <h2>6 &nbsp; Match the object to its dish</h2>
+    <p><b>B and F.</b> If the bare object fits inside the 33 mm circle, use the small dish. Up to 40 mm, use the main dish. Skip larger objects before drawing your sample.</p>
+    <p><b>D and H.</b> Always use the main dish. Stick the foot under the object and a 40 mm ball on top with a ring of putty. Keep all three centred.</p>
+    <p><b>A, C, E and G.</b> Use the flat floor. See the placement target for the marks and the step card for the eight tries. Keep loose parts away from young children.</p>
+  </div>
+  <div class="check"></div>
+</div>
+<script>
+// All coordinates are millimetres. The sector's two arcs roll up to the two circumferences.
+// A separate side tab overlaps the seam. Only the smaller tabs fold under the floor.
+const point = (r, angle, offset = 0) => {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return [(r * c - offset * s).toFixed(4), (r * s + offset * c).toFixed(4)].join(' ');
+};
+const svg = (w, h, content) =>
+  `<svg width="${w}mm" height="${h}mm" viewBox="0 0 ${w} ${h}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif">${content}</svg>`;
+const label = (y, text, size = 3.4, bold = false) =>
+  `<text y="${y}" font-size="${size}" font-weight="${bold ? 'bold' : 'normal'}">${text}</text>`;
+const disc = (x, y, size, name, markings = '') => `
+  <g transform="translate(${x} ${y})">
+    <circle r="${size / 2}" fill="none" stroke="#000" stroke-width=".5"/>
+    <path d="M-4 0H4M0 -4V4" fill="none" stroke="#000" stroke-width=".3"/>
+    ${label(-6, name, 3.4, true)}${label(8, size + ' mm')}
+    ${markings}
+  </g>`;
+
+function wall(floor, degrees, count) {
+  const cos = Math.cos(degrees * Math.PI / 180);
+  const inner = floor / 2 / cos, outer = 40 / cos;
+  const angle = 2 * Math.PI * cos, step = angle / count;
+  const a = -Math.PI / 2 - angle / 2, b = a + angle;
+  const rim = `M${point(inner, a)} L${point(outer, a)} A${outer} ${outer} 0 1 1 ${point(outer, b)}`;
+  const sideTab = `L${point(outer - 2, b, 7)} L${point(inner + 2, b, 7)} L${point(inner, b)}`;
+  const floorTabs = Array.from({length: count}, (_, i) => {
+    const start = b - step * i;
+    return `L${point(inner - 5, start - step * .2)} L${point(inner - 5, start - step * .8)} L${point(inner, start - step)}`;
+  }).join(' ');
+  const depth = ((40 - floor / 2) * Math.tan(degrees * Math.PI / 180)).toFixed(1);
+  return `<g transform="translate(65 66)">
+    <g fill="none" stroke="#000" stroke-linejoin="round">
+      <path d="${rim} ${sideTab} ${floorTabs}Z" stroke-width=".5"/>
+      <path d="M${point(inner, a)} A${inner} ${inner} 0 1 1 ${point(inner, b)}" stroke-width=".32" stroke-dasharray="1.8 1"/>
+      <path d="M${point(inner, b)} L${point(outer, b)}" stroke-width=".5" stroke-linecap="round" stroke-dasharray=".1 1.2"/>
+    </g>
+    <g transform="rotate(${b * 180 / Math.PI}) translate(${(outer + inner) / 2} 4.9)">${label(0, 'GLUE', 3, true)}</g>
+    ${label(-outer + 10, floor === 46 ? 'Main wall' : 'Small wall', 4.5, true)}
+    ${label(-outer + 16, degrees + '° slope', 3.5)}
+    ${label(5, '80 mm opening', 3.7, true)}${label(11, depth + ' mm deep')}
+  </g>`;
+}
+
+document.getElementById('main').innerHTML = svg(195, 108,
+  wall(46, 50, 18) + disc(163, 25, 46, 'Main floor') + disc(163, 80, 44, 'Foot'));
+document.getElementById('small').innerHTML = svg(195, 108,
+  wall(33, 45, 14) + disc(162, 29, 33, 'Floor'));
+const gauges = `<g fill="none" stroke="#000" stroke-width=".25">
+  <circle r="16.5"/><circle r="20"/></g>
+  ${label(-28, 'Object size guide', 5, true)}${label(26, 'Inner ring 33 mm')}${label(32, 'Outer ring 40 mm')}`;
+document.getElementById('flat').innerHTML = svg(86, 86, disc(43, 43, 84, 'Flat floor', gauges));
+</script>
+<script src="check-line.js"></script>
+</body>
+</html>

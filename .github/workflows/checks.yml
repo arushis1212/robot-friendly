@@ -1,0 +1,29 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Score page sums
+        run: node --test
+        working-directory: score
+      - name: Printable parts
+        run: python3 parts/source/test_parts.py
+      - name: Simulation reporting and animation
+        run: |
+          python3 parts/source/test_drop_report.py
+          python3 parts/source/test_results.py
+          python3 parts/source/test_animation.py
