@@ -10,9 +10,20 @@ Give each object a round foot that slides into the same dish. Use a printed ring
 
 **This is a design and a test plan. Nothing has been printed, built or tested on a real machine yet.**
 
-[Explore the drop lab](https://arushis1212.github.io/robot-friendly/) · [Check your machine](https://arushis1212.github.io/robot-friendly/plan/practice/) · [Plan a test](https://arushis1212.github.io/robot-friendly/plan/) · [Keep score](https://arushis1212.github.io/robot-friendly/score/)
+[Try the 3D claw](https://arushis1212.github.io/robot-friendly/claw/) · [Explore the drop lab](https://arushis1212.github.io/robot-friendly/) · [Check your machine](https://arushis1212.github.io/robot-friendly/plan/practice/) · [Plan a test](https://arushis1212.github.io/robot-friendly/plan/) · [Keep score](https://arushis1212.github.io/robot-friendly/score/)
 
 No equipment handy? In the trial planner, choose **Rehearsal** to walk through a sample test. To work offline, download and unzip this repository and open `index.html`.
+
+## Can it carry the prize?
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="images/claw-still.png">
+  <img src="images/claw-cycle.gif" alt="A simulated claw closes around the ball, lifts the load, travels across the cabinet and releases the prize through a circular chute." width="648">
+</picture>
+
+[Run the claw lab](https://arushis1212.github.io/robot-friendly/claw/) with a die, eraser, bottle cap, spool or custom cylinder. Look closely at the fingers in **Grip** view. Change force, aim, height and travel speed, then try a weaker hold or a narrow chute.
+
+In the fixed-height cylinder comparison the kit delivered 30 of 30 on the flat disc and 30 of 30 in the dish. The dish centred the ball more precisely. The bare cylinders were too short for that grip height. Lowering the claw for each bare object gave 9 deliveries in 12 flat starts. No physical claw has been tested. [See the model, limitations and separate studies](claw/README.md).
 
 ## What the dish does
 

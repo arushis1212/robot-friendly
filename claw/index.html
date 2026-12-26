@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Try a 3D claw pickup, lift, transfer and release. Vary the grip, object and dish to see when a prize misses the chute.">
+<title>Claw lab · Robot-friendly</title>
+<link rel="icon" href="../lab/mark.svg">
+<link rel="stylesheet" href="../lab/site.css">
+<link rel="stylesheet" href="claw.css">
+<script defer src="dynamics.js"></script>
+<script defer src="physics.js"></script>
+<script defer src="view.js"></script>
+<script defer src="trials.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../lab/mark.svg" width="36" height="36" alt="">Robot-friendly</a>
+  <nav aria-label="Main"><a href="index.html" aria-current="page">Claw lab</a><a href="../index.html#lab">Drop lab</a><a href="../plan/index.html">Plan</a><a href="../score/index.html">Score</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="intro-row"><div>
+    <p class="kicker">Virtual experiment</p>
+    <h1>Can the claw carry it?</h1>
+    <p class="muted">Try a three-finger claw from pickup to prize chute. All machine settings are assumptions.</p>
+  </div><a class="textlink" href="#evidence">See the trials ↓</a></div>
+  <noscript>Turn on JavaScript to run the simulator, or read the <a href="https://github.com/arushis1212/robot-friendly/tree/main/claw/batch">saved trials</a>.</noscript>
+  <div class="lab-layout">
+    <div class="left">
+      <section id="viewer" class="card" aria-label="Playback">
+        <div class="scene">
+          <div class="stage-head">
+            <span id="phase">Preparing…</span>
+            <div class="switches" id="cameras" role="group" aria-label="Camera">
+              <button type="button" value="angle" aria-pressed="true">3D</button>
+              <button type="button" value="grip" aria-pressed="false">Grip</button>
+              <button type="button" value="side" aria-pressed="false">Side</button>
+              <button type="button" value="top" aria-pressed="false">Top</button>
+            </div>
+          </div>
+          <canvas id="canvas" width="1080" height="600" role="img" aria-label="Simulated claw above a prize. The pickup spot is on the left and the prize chute is on the right."></canvas>
+          <div class="scene-foot"><span id="touch">No contact</span><span id="rise"></span></div>
+          <button type="button" id="again" hidden>↻ Replay</button>
+          <div id="busy" hidden>Simulating both time steps…</div>
+        </div>
+        <div class="controller">
+          <button type="button" id="playback" aria-label="Play" disabled>▶</button>
+          <input type="range" min="0" max="100" value="0" id="scrub" aria-label="Position in animation" disabled>
+          <span id="clock">0.00 s</span>
+          <select id="speed" aria-label="Playback speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option></select>
+        </div>
+        <div id="stages" aria-label="Jump to a stage"></div>
+      </section>
+      <section class="card" id="result" hidden aria-live="polite">
+        <p id="stale" hidden>Previous settings · run again to update</p>
+        <div class="outcome"><h2 id="title"></h2><button id="export" type="button">Save run ↓</button></div>
+        <p id="why"></p>
+        <div id="metrics"></div>
+        <p id="milestones"></p>
+        <p id="repeat"></p>
+      </section>
+    </div>
+    <form class="card" id="settings" autocomplete="off">
+      <div class="bar"><h2>Test settings</h2><button id="reset" type="button">Reset</button></div>
+      <label for="preset">Example to try</label>
+      <select id="preset">
+        <option value="standard">Standard lift</option>
+        <option value="eraser">Eraser · full hold</option>
+        <option value="fade">Eraser · 25% hold</option>
+        <option value="weak">Weak closing force</option>
+        <option value="slip">Grip cuts out during travel</option>
+        <option value="rim">Chute too narrow</option>
+        <option value="low">Bare cylinder, lower grip</option>
+        <option value="flange">Catch a bare spool by its lip</option>
+        <option value="smooth">Same size, smooth cylinder</option>
+        <option value="block">Claw hits the ball from above</option>
+        <option value="border">Weak grip, uncertain result</option>
+        <option value="custom" disabled>Custom settings</option>
+      </select>
+      <div id="tabs" class="switches" role="group" aria-label="Parameter group">
+        <button type="button" value="object" aria-pressed="true">Object</button>
+        <button type="button" value="claw" aria-pressed="false">Claw</button>
+        <button type="button" value="motion" aria-pressed="false">Motion</button>
+      </div>
+      <div id="object">
+        <label for="shape">Prize · estimated sizes and weights</label>
+        <select id="shape">
+          <option value="25">Cylinder · 25 × 25 mm · 20 g</option>
+          <option value="20">Cylinder · 20 × 12 mm · 5 g</option>
+          <option value="40">Cylinder · 40 × 20 mm · 20 g</option>
+          <option value="die">Die · 16 mm cube</option>
+          <option value="cap">Bottle cap · 28 × 15 mm</option>
+          <option value="eraser">Eraser · 30 × 16 × 12 mm</option>
+          <option value="spool">Spool · 24 × 22 mm</option>
+          <option value="custom">Custom cylinder</option>
+        </select>
+        <div id="dimensions" hidden></div>
+        <div id="massInput" hidden></div>
+        <div class="checks">
+          <label><input type="checkbox" id="kit" checked> Add foot and ball</label>
+          <label><input type="checkbox" id="dish" checked> Use dish</label>
+        </div>
+        <div id="objectInputs"></div>
+        <p id="weight" class="hint"></p>
+      </div>
+      <div id="claw" hidden></div>
+      <div id="motion" hidden></div>
+      <p id="change" role="status"></p>
+      <button class="primary" id="run" type="submit">Run simulation <span>→</span></button>
+    </form>
+  </div>
+  <section class="compare card">
+    <div class="bar"><h2>Does the kit help?</h2><button type="button" id="compare">Compare four set-ups</button></div>
+    <p class="muted">Keep the object, aim and claw settings the same. Change the attachment and surface. Smaller bare objects use the smaller dish.</p>
+    <div class="bar stress"><h2>Where does it fail?</h2><button type="button" id="stress">Test nearby settings</button></div>
+    <p class="muted">Replay your setup with one change at a time. Try weaker fingers, a different height, a bigger aiming error or a late release.</p>
+    <p class="muted">Try the same eraser with <a href="?example=eraser">full grip</a> or <a href="?example=fade">25% grip in transit</a>. Both lift about 73 mm. Only the first reaches the chute in this model.</p>
+    <p id="progress" role="status"></p>
+    <div id="comparisons"></div>
+  </section>
+  <section class="evidence" id="evidence">
+    <div><p class="kicker">Before you buy</p><h2>What to check on a real claw</h2>
+      <p id="fit"></p>
+      <p>Ask how far the fingertips descend, whether the grip weakens during travel and whether the machine changes its strength between plays. A video of repeated lifts with a known weight is more useful than the motor rating.</p>
+      <a href="../plan/practice/index.html">Open the practice worksheet →</a>
+    </div>
+    <div><p class="kicker">216 cylinder trials</p><h2>How much did the dish help?</h2>
+      <p id="batch-summary">With the foot and ball, the claw delivered 30 of 30 on the flat disc and 30 of 30 in the dish. For off-centre starts the dish cut the median ball error from 7.97 to 0.25 mm. Raising the fingertip centres from 37 to 43 mm cost three deliveries in nine trials.</p>
+      <p>This model assumes rigid attachments, an unlimited hoist and simplified finger contacts. It cannot predict real win rates, putty failure, cable swing or machine fit.</p>
+      <a href="https://github.com/arushis1212/robot-friendly/tree/main/claw/batch">Cylinders ↗</a> · <a href="https://github.com/arushis1212/robot-friendly/tree/main/claw/objects">112 household trials ↗</a> · <a href="https://github.com/arushis1212/robot-friendly/blob/main/claw/resolution.md">Check uncertainty ↗</a> · <a href="batch/all.csv" download>Cylinder CSV</a>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><span>Robot-friendly</span><a href="https://github.com/arushis1212/robot-friendly/tree/main/claw">Model and assumptions ↗</a><a href="../index.html">Drop lab</a><a href="https://github.com/arushis1212/robot-friendly">GitHub ↗</a></footer>
+</body>
+</html>

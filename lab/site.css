@@ -125,3 +125,6 @@ th { position: sticky; top: 0; background: var(--soft); }
   .controls select { font-size: 1rem; }
   .strip i { height: 1rem; }
 }
+
+.claw-jump { display:inline-block; margin-top:1.3rem; font-size:1rem; }
+.lede .jump { margin-right:1rem; }

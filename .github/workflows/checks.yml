@@ -41,3 +41,6 @@ jobs:
           python3 lab/build_data.py --check
           python3 lab/test_data.py
           node --test lab/model.test.js
+      - name: Virtual claw physics, renderer and study data
+        working-directory: claw
+        run: node --test
