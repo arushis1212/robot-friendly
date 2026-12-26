@@ -24,6 +24,8 @@ Check that the whole sequence fits the timer. Count a win only if the object end
 
 ### Four checks
 
+The [practice worksheet](../plan/practice/index.html) checks the ten marks, grip counts and weight limit on your device. It treats “most” in check 4 as at least three of the five objects, including the first. Print it before closing if you want to keep your measurements.
+
 1. **Find the spot.** With the towel off, tape paper to the floor. Drop the empty claw in the far corner ten times. Mark the landing centres after each return. They must all fit inside a 10 mm circle. Its centre is your target. It needs at least 42 mm clearance to every wall for the dish.
 2. **Test the grip.** Stick the ball on the sharpener with a ring of about 3 g of putty. Draw marks 0, 4, 8 and 12 mm from the target, away from the corner. With the towel on, try five times at each mark. Require at least nine wins in the ten tries at 0 and 4 mm combined. If it fails, try a 25 to 30 mm bead or [printed knob](../parts/README.md), then another machine if available. Report changed grips separately. If none work, stop.
 3. **Weigh the load.** Tape on coins and find the heaviest complete load the claw carries ten times out of ten. Take two thirds of that weight, then subtract the foot, ring, ball and putty. Use 10 g until you can weigh them. A 24 g load gives 16 g, leaving 6 g for the bare object. Stop at zero or less. Never exceed 20 g bare.

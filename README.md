@@ -10,6 +10,10 @@ Give each object a round foot that slides into the same dish. Use a printed ring
 
 **This is a design and a test plan. Nothing has been printed, built or tested on a real machine yet.**
 
+[Explore the drop lab](https://arushis1212.github.io/robot-friendly/) · [Check your machine](https://arushis1212.github.io/robot-friendly/plan/practice/) · [Plan a test](https://arushis1212.github.io/robot-friendly/plan/) · [Keep score](https://arushis1212.github.io/robot-friendly/score/)
+
+No equipment handy? In the trial planner, choose **Rehearsal** to walk through a sample test. To work offline, download and unzip this repository and open `index.html`.
+
 ## What the dish does
 
 <picture>

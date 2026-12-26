@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="../lab/mark.svg">
 <title>Score page: towel test and handle test</title>
 <style>
   :root {
@@ -14,8 +15,8 @@
     --quiet: #51605a;
     --rule: #cfd8d4;
     --edge: #7c8b85;
-    --win: #1a5da6;
-    --win-soft: #d5e5f6;
+    --win: #08635d;
+    --win-soft: #d9eeeb;
     --lose: #a03f17;
     --on-strong: #ffffff;
     --track: #dfe6e3;
@@ -28,8 +29,8 @@
       --quiet: #a5b3ad;
       --rule: #35423d;
       --edge: #7d8d86;
-      --win: #82bcf2;
-      --win-soft: #234463;
+      --win: #80d8ce;
+      --win-soft: #1f4845;
       --lose: #f2a27a;
       --on-strong: #0d1512;
       --track: #2c3834;
@@ -45,6 +46,17 @@
     font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     font-variant-numeric: tabular-nums;
   }
+  a { color: var(--win); text-underline-offset: .18em; }
+  nav { display: flex; gap: 1.2rem; margin-bottom: .7rem; font-size: .95rem; }
+  .import-help { flex: 1 1 17rem; margin: 0; }
+  .schedule-note { margin: 0; overflow-wrap: anywhere; color: var(--lose); }
+  .schedule-note:not(:empty) { margin-top: .6rem; }
+  .guide { overflow-wrap: anywhere; }
+  .guide h3 { margin-top: 0; font-size: 1.3rem; }
+  .guide .progress { font-weight: 600; color: var(--win); margin-bottom: .35rem; }
+  .guide .step { padding: .75rem; border-radius: .45rem; background: var(--win-soft); }
+  .guide .step p:last-child { margin-bottom: 0; }
+  .guide .step p:first-child { font-weight: 650; }
   .page { max-width: 68rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
   h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 .25rem; }
   h2 { font-size: 1.15rem; line-height: 1.3; margin: 0 0 .75rem; }
@@ -160,8 +172,15 @@
 <body>
 <div class="page">
   <header>
+    <nav aria-label="Project"><a href="../index.html">Drop lab</a><a href="../plan/index.html">Trial planner</a></nav>
     <h1>Score page</h1>
-    <p class="quiet">Pick a set-up, make a try, then tap Win or Lose. Results stay in this browser and are not sent anywhere.</p>
+    <p class="quiet">Choose each set-up yourself or follow a schedule. Tap Win or Lose after each try. Results stay in this browser.</p>
+    <div class="row">
+      <button type="button" class="plain" id="schedule-load">Load schedule CSV</button>
+      <input type="file" id="schedule-file" accept=".csv,text/csv" hidden>
+      <p class="small quiet import-help">Use a schedule made with My objects. After refreshing, load the same file again to resume.</p>
+    </div>
+    <p id="schedule-note" class="schedule-note" role="alert"></p>
   </header>
   <noscript><p class="warning">This page needs JavaScript to keep score.</p></noscript>
   <p class="warning" id="warning" role="alert" hidden></p>
@@ -179,7 +198,9 @@
   </form>
 </dialog>
 
+<script src="../plan/plan.js"></script>
 <script src="score.js"></script>
+<script src="schedule.js"></script>
 <script>
 (function () {
   'use strict';
@@ -274,6 +295,36 @@
   }
 
   let results = readStore();
+  // Keep plans in memory only. The existing results format and storage key stay unchanged.
+  const schedules = new Map();
+  const planPicker = document.getElementById('schedule-file');
+  const planButton = document.getElementById('schedule-load');
+  const planNote = document.getElementById('schedule-note');
+  planButton.addEventListener('click', () => planPicker.click());
+  planPicker.addEventListener('change', async () => {
+    const [file] = planPicker.files;
+    if (!file) return;
+    planButton.disabled = true;
+    try {
+      if (file.size > MAX_FILE_BYTES) throw Error('This schedule is too large.');
+      if (!window.Schedule) throw Error('Keep schedule.js in the score folder.');
+      const plan = Schedule.read(await file.text());
+      const id = plan.testId;
+      if (schedules.has(id)) throw Error('Return to manual for the ' + Score.SETTINGS.tests[id].name + ' before loading another schedule.');
+      const state = Schedule.next(plan, results[id]);
+      if (state.error) throw Error(state.error + ' Choose the matching schedule or back up and clear those scores first.');
+      schedules.set(id, plan);
+      planNote.textContent = '';
+      showTest(id);
+      panels[id].update();
+      panels[id].tab.focus();
+    } catch (error) {
+      planNote.textContent = 'Schedule not loaded. ' + error.message + ' Scores are unchanged.';
+    } finally {
+      planPicker.value = '';
+      planButton.disabled = false;
+    }
+  });
 
   function setTries(testId, tries) {
     results = { ...results, [testId]: tries };
@@ -338,19 +389,21 @@
 
     function update(tries) {
       const judged = Score.verdict(tries, test);
-      overall.dataset.status = judged.overall;
-      overall.textContent = overallText(test, judged);
+      const pending = window.Schedule && Schedule.waiting(test, tries, schedules.get(test.id));
+      overall.dataset.status = pending ? 'waiting' : judged.overall;
+      overall.textContent = pending || overallText(test, judged);
       list.replaceChildren(...judged.lines.map((result, i) => {
         const line = test.passLines[i];
         const preview = test.id === 'handle' ? !judged.paired : !line.headline;
         const prefix = preview && result.status !== 'waiting' ? 'Preliminary. ' : '';
-        const measured = [measureText(line, result), followUpText(line, result)].filter(Boolean).join(' ');
-        return make('li', { 'data-status': result.status },
+        const measured = [measureText(line, result), pending ? '' : followUpText(line, result)].filter(Boolean).join(' ');
+        const status = pending ? 'waiting' : result.status;
+        return make('li', { 'data-status': status },
           make('p', {},
             make('strong', { text: `${line.id}. ` }),
             line.text),
           make('p', { class: 'measure' },
-            make('span', { class: 'status', text: prefix + STATUS_WORDS[result.status] }), ` ${measured}`));
+            make('span', { class: 'status', text: pending ? STATUS_WORDS.waiting : prefix + STATUS_WORDS[status] }), ` ${measured}`));
       }));
     }
     return { element, update };
@@ -473,8 +526,45 @@
     const undoButton = make('button', { type: 'button', class: 'plain', text: 'Undo last try', onclick: undo });
     const said = make('p', { class: 'message small', role: 'status' });
 
+    const manual = make('div', {}, picker.element,
+      make('label', { class: 'field', for: test.id + '-object', text: 'Object name' }), objectBox, names);
+    const progress = make('p', { class: 'progress' });
+    const objectName = make('h3');
+    const setupLabel = make('p');
+    const directions = make('p');
+    const step = make('div', { class: 'step' }, setupLabel, directions);
+    const guide = make('div', { class: 'guide', 'aria-live': 'polite' }, progress, objectName, step);
+    const leave = make('button', {
+      type: 'button', class: 'plain', text: 'Return to manual',
+      onclick: () => {
+        schedules.delete(test.id);
+        planNote.textContent = '';
+        panels[test.id].update();
+        said.textContent = 'Manual scoring. All scores were kept.';
+        panels[test.id].tab.focus();
+      },
+    });
+    const setups = new Map(Score.setupsOf(test).map(setup => [setup.id, setup]));
+
+    function showStep(plan, state, count) {
+      const row = state.row;
+      const total = plan.rows.length;
+      progress.textContent = (row ? 'Try ' + (count + 1) + ' of ' + total : 'Schedule') + ' · Seed ' + plan.seed;
+      objectName.textContent = row ? row.object : state.error || 'All ' + total + ' tries complete';
+      if (!row) {
+        setupLabel.textContent = state.error ? 'Paused. Scores changed in another tab.' : 'Save your results as a CSV.';
+        directions.textContent = state.error ? 'Return to manual to inspect the scores.' : 'Undo the last try to correct it.';
+        return;
+      }
+      setupLabel.textContent = row.setup + ' · ' + setups.get(row.setup).name;
+      directions.textContent = Schedule.instructions(test.id, row);
+    }
+
     function record(result) {
-      if (!picked) return;
+      const plan = schedules.get(test.id);
+      const row = plan && Schedule.next(plan, currentTries()).row;
+      const setup = plan ? row && setups.get(row.setup) : picked;
+      if (!setup || (result === 'second-win' && !setup.allowsSecondGrab)) return;
       if (currentTries().length >= Score.SETTINGS.maxTries) {
         said.textContent = 'This page is full. Save a CSV, then clear the results.';
         return;
@@ -482,14 +572,15 @@
       const time = performance.now();
       if (time - lastTap < DOUBLE_TAP_MS) return;
       lastTap = time;
-      const entry = { setup: picked.id, object: Score.cleanObjectName(objectBox.value), result };
+      const entry = { setup: setup.id, object: row ? row.object : Score.cleanObjectName(objectBox.value), result };
       setTries(test.id, [...currentTries(), entry]);
       said.textContent = `Saved: ${describe(entry)}.`;
     }
 
     function undo() {
       const removed = currentTries().at(-1);
-      if (!removed) return;
+      if (!removed || undoButton.disabled) return;
+      lastTap = -Infinity;
       setTries(test.id, currentTries().slice(0, -1));
       said.textContent = `Undone: ${describe(removed)}.`;
       if (undoButton.disabled) winButton.focus();
@@ -510,11 +601,18 @@
 
     function update(tries) {
       picker.update(tries);
-      now.textContent = nowText(tries);
-      [winButton, loseButton, secondButton].forEach((button) => { button.disabled = !picked; });
-      press.classList.toggle('is-ready', Boolean(picked));
-      secondButton.hidden = !(picked && picked.allowsSecondGrab);
-      undoButton.disabled = tries.length === 0;
+      const plan = schedules.get(test.id);
+      const state = plan && Schedule.next(plan, tries);
+      const setup = plan ? state.row && setups.get(state.row.setup) : picked;
+      manual.hidden = now.hidden = Boolean(plan);
+      guide.hidden = leave.hidden = !plan;
+      if (plan) showStep(plan, state, tries.length);
+      else now.textContent = nowText(tries);
+      [winButton, loseButton, secondButton].forEach((button) => { button.disabled = !setup; });
+      press.hidden = Boolean(plan && !setup);
+      press.classList.toggle('is-ready', Boolean(!plan && setup));
+      secondButton.hidden = !(setup && setup.allowsSecondGrab);
+      undoButton.disabled = tries.length === 0 || Boolean(state?.error);
       last.textContent = tries.length === 0
         ? 'No tries yet.'
         : `Last of ${plural(tries.length, 'try')}: ${describe(tries.at(-1))}.`;
@@ -524,12 +622,10 @@
 
     const element = make('section', { class: 'block' },
       make('h2', { text: 'Score a try' }),
-      picker.element,
-      make('label', { class: 'field', for: `${test.id}-object`, text: 'Object name' }),
-      objectBox, names,
+      manual, guide,
       press,
       make('p', { class: 'small quiet', text: `A win means ${test.winMeans}` }),
-      make('div', { class: 'row' }, last, undoButton),
+      make('div', { class: 'row' }, last, undoButton, leave),
       said);
     return { element, update };
   }
@@ -554,6 +650,7 @@
       return say(`Nothing was loaded.\n${loaded.errors.slice(0, 3).join('\n')}${more}`);
     }
     const test = Score.SETTINGS.tests[loaded.testId];
+    if (schedules.has(test.id)) return say('Return to manual for this test before loading saved scores.');
     const existing = results[test.id].length;
     const isAgreed = existing === 0 || await ask(
       `Replace ${plural(existing, 'try')}?`,
@@ -585,7 +682,7 @@
       type: 'button', class: 'plain', text: 'Save as CSV',
       onclick: () => { saveFile(test); say('The CSV was handed to your browser to save.'); },
     });
-    const load = make('button', { type: 'button', class: 'plain', text: 'Load a CSV', onclick: () => picker.click() });
+    const load = make('button', { type: 'button', class: 'plain', text: 'Load scores CSV', onclick: () => picker.click() });
     const clear = make('button', { type: 'button', class: 'plain danger', text: 'Clear', onclick: clearAll });
 
     async function clearAll() {
@@ -607,7 +704,8 @@
       element, say,
       update(tries) {
         save.disabled = tries.length === 0;
-        clear.disabled = tries.length === 0;
+        load.disabled = schedules.has(test.id);
+        clear.disabled = tries.length === 0 || schedules.has(test.id);
       },
     };
   }

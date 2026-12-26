@@ -1,0 +1,63 @@
+main { grid-template-columns: 1fr 1fr; }
+.intro { margin-bottom: 1rem; max-width: 57rem; }
+.stack { display: grid; gap: 1rem; }
+h2 { margin-bottom: .6rem; }
+.pair, .four, .marks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin: .8rem 0; }
+.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+label { font-size: .95rem; font-weight: 600; }
+label input:not([type=radio]) { display: block; margin-top: .25rem; font-weight: 400; font-size: 1rem; }
+table { margin: 0; }
+.marks th, .marks td { padding: .18rem; text-align: center; border: 0; }
+.marks input:not([type=radio]) { padding: .25rem; text-align: center; font-size: 1rem; }
+.rule { font-size: .92rem; color: var(--quiet); }
+.answer { background: var(--ground); border-left: .2rem solid var(--edge); padding: .7rem .85rem; margin-top: .8rem; }
+.answer[data-status=go] { background: var(--soft); border-color: var(--accent); }
+.answer[data-status=invalid], .answer[data-status=stop], .answer[data-status=more] { border-color: var(--error); }
+.answer[data-status=invalid] strong, .answer[data-status=stop] strong, .answer[data-status=more] strong { color: var(--error); }
+figure { margin: 1rem 0 0; }
+canvas { width: 100%; display: block; }
+figcaption { text-align: center; }
+#summary { margin-top: 1rem; font-weight: 600; }
+@media screen {
+  .skip, .hand { display: none; }
+}
+@media (max-width: 55rem) {
+  main { grid-template-columns: 1fr; }
+}
+@media (max-width: 29rem) {
+  .marks { grid-template-columns: 1fr; }
+  .marks table { table-layout: fixed; }
+  .marks th:first-child { width: 18%; }
+  .four { gap: .35rem; }
+  .four label { font-size: .82rem; }
+}
+@media print {
+  @page { size: auto portrait; margin: 12mm; }
+  .page { display: block; max-width: none; padding: 0 2mm 0 0; }
+  figure, footer, #summary, button, noscript { display: none; }
+  body, .rule, .quiet, a, th { color: black; }
+  body { font: 10pt/1.25 Arial, sans-serif; }
+  header, .intro { margin-bottom: 3mm; }
+  h1 { font-size: 17pt; margin-bottom: 1mm; }
+  h2 { font-size: 12pt; margin: 0 0 1mm; }
+  .panel { padding: 2.5mm 0 0; margin: 0 0 3mm; border: 0; border-top: .4mm solid; border-radius: 0; break-inside: avoid; }
+  main, .stack { display: block; }
+  .rule, .four label, .answer, label { font-size: 9pt; }
+  .pair, .four, .marks { margin: 1.5mm 0; gap: 3mm; }
+  .marks { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .marks th, .marks td { padding: .2mm .6mm; font-size: 9pt; }
+  label { display: flex; align-items: center; gap: 2mm; white-space: nowrap; }
+  label input:not([type=radio]), .marks input:not([type=radio]) {
+    height: 5.5mm; min-height: 0; margin: 0; padding: 0 1mm; border: .25mm solid black;
+    border-radius: 0; font-size: 10pt; color: black; background: white;
+  }
+  .answer, .answer[data-status] { margin-top: 1.5mm; padding: 1mm 0; border: 0; color: black; background: white; }
+  .answer[data-status] strong { color: black; }
+  .answer[data-status=wait] { display: none; }
+  a { text-decoration: none; }
+  .hand { font-size: 9pt; margin-top: 2mm; }
+  .hand span { display: inline-block; width: 19mm; border-bottom: .25mm solid; }
+  .answer[data-status]:not([data-status=wait]) + .hand { display: none; }
+  :focus-visible { outline: none; }
+  .skip input { color: transparent !important; }
+}

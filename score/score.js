@@ -430,7 +430,7 @@
     return [CSV_COLUMNS, ...rows].map((row) => `${row.map(toCell).join(',')}\r\n`).join('');
   }
 
-  /** Splits CSV text into rows of cells. Gives null if a quote never closes. */
+  /** Splits CSV text into rows of cells. Reject quotes outside field boundaries. */
   function splitCsv(text) {
     const rows = [];
     let row = [];
@@ -442,11 +442,13 @@
         cell += '"';
         i += 1;
       } else if (letter === '"') {
+        if (!isQuoted && cell !== '') return null;
+        if (isQuoted && i + 1 < text.length && ![',', '\n'].includes(text[i + 1])) return null;
         isQuoted = !isQuoted;
       } else if (isQuoted) {
         cell += letter;
       } else if (letter === ',') {
-        row = [...row, cell];
+        row.push(cell);
         cell = '';
       } else if (letter === '\n') {
         rows.push([...row, cell]);
@@ -512,6 +514,8 @@
     comparisonInWords,
     cleanObjectName,
     checkTries,
+    splitCsv,
+    fromCell,
     toCsv,
     fromCsv,
   });

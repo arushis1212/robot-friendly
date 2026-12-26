@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../../lab/mark.svg">
+<title>First evening · Towel test</title>
+<link rel="stylesheet" href="../plan.css">
+<link rel="stylesheet" href="practice.css">
+<script src="practice.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <h1>First evening · Towel test</h1>
+      <p>Practice only. Your entries stay on this page and disappear on reload.</p>
+    </div>
+    <button class="primary" id="print">Print worksheet</button>
+  </header>
+  <p class="intro">Follow the <a href="../../sheets/towel-test-card.pdf">step card</a>. Start with the empty claw. Count a win only if the prize rests in or across the opening with everything attached. Keep these checks separate from scored tries.</p>
+  <noscript>Enable JavaScript for calculations, or print the blank worksheet.</noscript>
+  <main>
+    <section class="panel spot">
+      <h2>1 &nbsp; Can the claw find one spot?</h2>
+      <p>Measure the rectangular floor inside the toy. Use the far corner as zero. Measure X across the width and Y along the depth, both away from that corner.</p>
+      <div class="pair">
+        <label>Width in mm<input id="width" inputmode="decimal" autocomplete="off"></label>
+        <label>Depth in mm<input id="depth" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <p>With the towel off, mark the landing centre after each return. Enter ten pairs in millimetres.</p>
+      <div class="marks">
+        <table>
+          <thead><tr><th scope="col">Try</th><th scope="col">X</th><th scope="col">Y</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td><input id="x1" aria-label="Try 1 X in mm" inputmode="decimal" autocomplete="off"></td><td><input id="y1" aria-label="Try 1 Y in mm" inputmode="decimal" autocomplete="off"></td></tr>
+            <tr><th scope="row">2</th><td><input id="x2" aria-label="Try 2 X in mm" inputmode="decimal" autocomplete="off"></td><td><input id="y2" aria-label="Try 2 Y in mm" inputmode="decimal" autocomplete="off"></td></tr>
+            <tr><th scope="row">3</th><td><input id="x3" aria-label="Try 3 X in mm" inputmode="decimal" autocomplete="off"></td><td><input id="y3" aria-label="Try 3 Y in mm" inputmode="decimal" autocomplete="off"></td></tr>
+            <tr><th scope="row">4</th><td><input id="x4" aria-label="Try 4 X in mm" inputmode="decimal" autocomplete="off"></td><td><input id="y4" aria-label="Try 4 Y in mm" inputmode="decimal" autocomplete="off"></td></tr>
+            <tr><th scope="row">5</th><td><input id="x5" aria-label="Try 5 X in mm" inputmode="decimal" autocomplete="off"></td><td><input id="y5" aria-label="Try 5 Y in mm" inputmode="decimal" autocomplete="off"></td></tr>
+          </tbody>
+        </table>
+        <table>
+          <thead><tr><th scope="col">Try</th><th scope="col">X</th><th scope="col">Y</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">6</th><td><input id="x6" aria-label="Try 6 X in mm" inputmode="decimal" autocomplete="off"></td><td><input id="y6" aria-label="Try 6 Y in mm" inputmode="decimal" autocomplete="off"></td></tr>
+            <tr><th scope="row">7</th><td><input id="x7" aria-label="Try 7 X in mm" inputmode="decimal" autocomplete="off"></td><td><input id="y7" aria-label="Try 7 Y in mm" inputmode="decimal" autocomplete="off"></td></tr>
+            <tr><th scope="row">8</th><td><input id="x8" aria-label="Try 8 X in mm" inputmode="decimal" autocomplete="off"></td><td><input id="y8" aria-label="Try 8 Y in mm" inputmode="decimal" autocomplete="off"></td></tr>
+            <tr><th scope="row">9</th><td><input id="x9" aria-label="Try 9 X in mm" inputmode="decimal" autocomplete="off"></td><td><input id="y9" aria-label="Try 9 Y in mm" inputmode="decimal" autocomplete="off"></td></tr>
+            <tr><th scope="row">10</th><td><input id="x10" aria-label="Try 10 X in mm" inputmode="decimal" autocomplete="off"></td><td><input id="y10" aria-label="Try 10 Y in mm" inputmode="decimal" autocomplete="off"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="rule">Use the centre of the smallest circle around all ten marks. The diameter must be at most 10 mm. The centre must be at least 42 mm from every wall.</p>
+      <div class="answer" id="spot" aria-live="polite"></div>
+        <p class="hand">Centre X <span></span> Y <span></span> &nbsp; Diameter <span></span> mm &nbsp; Nearest wall <span></span> mm</p>
+      <figure>
+        <canvas width="800" height="320" aria-label="Landing marks and enclosing circle" role="img"></canvas>
+        <figcaption class="small quiet">A close-up of your marks appears here after all ten entries.</figcaption>
+      </figure>
+    </section>
+    <div class="stack">
+      <section class="panel">
+        <h2>2 &nbsp; Can it hold the ball?</h2>
+        <p>Attach a 40 mm ball with putty. Move away from the corner. With the towel on, count wins in five tries at each distance.</p>
+        <div class="four">
+          <label>0 mm<input id="grip0" inputmode="numeric" autocomplete="off"></label>
+          <label>4 mm<input id="grip4" inputmode="numeric" autocomplete="off"></label>
+          <label>8 mm<input id="grip8" inputmode="numeric" autocomplete="off"></label>
+          <label>12 mm<input id="grip12" inputmode="numeric" autocomplete="off"></label>
+        </div>
+        <p class="rule">Require 9 of 10 wins at 0 and 4 mm together. Keep the other two counts for reference.</p>
+        <div class="answer" id="grip" aria-live="polite"></div>
+        <p class="hand">Combined <span></span> / 10</p>
+      </section>
+      <section class="panel">
+        <h2>3 &nbsp; How much can it carry?</h2>
+        <p>Tape on coins. Weigh the heaviest complete load carried 10 times out of 10. The additions are the foot, ring, ball and putty.</p>
+        <div class="pair">
+          <label>Reliable load in g<input id="load" inputmode="decimal" autocomplete="off"></label>
+          <label>Additions in g<input id="extras" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <p class="rule">Take two thirds of the load and subtract the additions. Leave additions blank for a 10 g estimate. Stop at zero or less. Cap the bare object at 20 g.</p>
+        <div class="answer" id="limit" aria-live="polite"></div>
+        <p class="hand">Bare object limit <span></span> g</p>
+      </section>
+      <section class="panel">
+        <h2>4 &nbsp; Is there room to improve?</h2>
+        <p>Remove all additions. Use the same misses and enter wins out of ten for each player.</p>
+        <div class="pair">
+          <label>Towel on<input id="covered" inputmode="numeric" autocomplete="off"></label>
+          <label>By eye<input id="sighted" inputmode="numeric" autocomplete="off"></label>
+        </div>
+        <p class="rule">If the covered player wins 9 or 10 times, try four more objects another evening. Stop if at least three of all five reach 9 or 10 covered wins.</p>
+        <div id="more">
+          <div class="four">
+            <label>Object 2<input id="extra2" aria-label="Object 2 covered wins" inputmode="numeric" autocomplete="off"></label>
+            <label>Object 3<input id="extra3" aria-label="Object 3 covered wins" inputmode="numeric" autocomplete="off"></label>
+            <label>Object 4<input id="extra4" aria-label="Object 4 covered wins" inputmode="numeric" autocomplete="off"></label>
+            <label>Object 5<input id="extra5" aria-label="Object 5 covered wins" inputmode="numeric" autocomplete="off"></label>
+          </div>
+        </div>
+        <div class="answer" id="gap" aria-live="polite"></div>
+        <p class="hand">Easy objects <span></span> / 5 &nbsp; Decision <span></span></p>
+      </section>
+    </div>
+  </main>
+  <p id="summary" aria-live="polite"></p>
+  <footer><a href="../index.html">Trial planner</a><a href="../../index.html">Drop lab</a><a href="../../sheets/placement-target.pdf">Placement target</a></footer>
+</div>
+</body>
+</html>
