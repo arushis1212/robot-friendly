@@ -85,8 +85,9 @@
       const point = arm ? readPoint(row, sample.source, points, issue) : {};
       return { ...sample, object, ...point };
     });
-    const normalized = [...names.values()].map(name => name.normalize('NFC').toLowerCase());
-    requireThat(new Set(normalized).size === template.count, 'Use a different name for each object in the planner.');
+    const normalized = new Set([...names.values()].map(planner.objectKey));
+    requireThat(!normalized.has(null) && normalized.size === template.count,
+      'Use a different name for each object in the planner and remove hidden characters.');
     verifyRanks(points);
     return { testId: template.test, seed: template.seed, rows };
   }
@@ -106,17 +107,20 @@
         : 'Towel off. Aim by eye for up to 40 seconds or the shorter timer. One drop.';
       return 'Round ' + row.round + ' · Line ' + row.line + ' · ' + row.mm + ' mm. ' + player;
     }
-    const player = row.helper ? 'Helper ' + row.helper + ' may realign. Allow a second grab only after a miss.'
+    const player = row.helper ? 'Helper ' + row.helper +
+      ' has up to one minute to realign with the arm stopped. Isolate power before reaching in. ' +
+      'Clear the area before starting. Allow a second grab only after a miss.'
       : 'Fixed move. One grab.';
     return 'Start ' + row.start + ' · X ' + row.x + ', Y ' + row.y + ' mm. ' + player;
   }
 
-  function waiting(test, tries, plan) {
+  function waiting(test, tries, plan, judged) {
     if (plan?.rows.length === 80) return 'Preview only. The 80-try test cannot give a verdict.';
     const remaining = score.setupsOf(test).reduce((n, setup) =>
       n + Math.max(0, test.plannedTries - score.tally(tries, setup.id).tries), 0);
-    return remaining ? 'Results remain preliminary until all set-ups are complete. ' +
-      remaining + (remaining === 1 ? ' try remains.' : ' tries remain.') : '';
+    if (remaining) return 'Results remain preliminary until all set-ups are complete. ' +
+      remaining + (remaining === 1 ? ' try remains.' : ' tries remain.');
+    return (judged || score.verdict(tries, test)).overall === 'waiting' ? score.provisionalText(test) : '';
   }
 
   const api = Object.freeze({ read, next, instructions, waiting });

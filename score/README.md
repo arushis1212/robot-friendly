@@ -25,12 +25,18 @@ The 80-try towel schedule is a preview. For the longer tests, the page waits for
 
 **Return to manual** keeps all results and lets you choose the next set-up yourself. To start a different test of the same kind, save the existing results before clearing them.
 
+## Score manually
+
+Use one distinct name for each object. Keep its spelling identical across all tries. Use a number to tell two similar objects apart, such as `cap 1` and `cap 2`. The planner and score page check for invisible characters and names that differ only in case or equivalent Unicode spelling.
+
+The page still loads older files with missing or ambiguous names. You can read the counts and ranges and save another copy. Incomplete, uneven or extra tries and mismatched names leave the results preliminary. Only correct a label if you can verify it from your records.
+
 ## What it does
 
 - Keeps your results in the browser between visits
 - Saves them as a CSV file, and loads one back
 - Shows 95% Wilson intervals for win rates. For 9 wins in 10 tries, the display rounds outwards to 59% and 99%
-- Waits for the planned number of tries before judging each line. The home verdict uses towel lines 1 and 2. Line 3 stays visible as a preview
+- Checks the full towel test for 20 named objects with exactly two tries per object in each of A to H. The home verdict uses lines 1 and 2. Line 3 stays visible as a preview
 
 For the handle test, give each object a unique name. Use the same name on all 24 of its trials. Once all 20 objects have four tries in each of A to F, lines 2 to 6 use a paired 95% t interval for the mean of the 20 object differences (19 degrees of freedom). With incomplete or uneven data the page shows provisional comparisons treating tries as independent. Repeated tries on one object can be correlated.
 
@@ -38,7 +44,7 @@ The CSV records the test, try number, set-up, object and result. Keep placement 
 
 ## For developers
 
-`score.js` holds the sums. `schedule.js` checks files against the shuffle in `../plan/plan.js`. Keep these folders together. To run the tests from the score folder, use
+`score.js` holds the sums. Both scoring and schedule import use the object-name check in `../plan/plan.js`. The importer also checks the planned order against the shuffle. Keep these folders together. To run the tests from the score folder, use
 
 ```bash
 node --test

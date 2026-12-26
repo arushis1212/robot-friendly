@@ -43,7 +43,7 @@ Choose a measurement tolerance **before** measuring. The 2 mm here illustrates t
 python3 arm/rehearse.py check arm/practice-reference.csv arm/practice-repeat.csv --tolerance-mm 2
 ```
 
-The checker stops at the first missing or inconsistent step. It checks time order, grip and load labels, lift, both swings, set-down, withdrawal, return and deviations from the reference. Each swing must extend more than twice the tolerance to distinguish it from a stationary grip. It cannot check motion between samples, validate joint limits or establish that two matching labels identify the same recording.
+The checker stops at the first missing or inconsistent step. It checks time order, grip and load labels, lift, both swings, set-down, withdrawal, return and deviations from the reference. Each swing must move right by more than twice the tolerance, bring the grip closer to dish 2 and stop at least one tolerance short of its centre along X. It cannot check motion between samples, validate joint limits or establish that two matching labels identify the same recording.
 
 ## Start the matched trials
 

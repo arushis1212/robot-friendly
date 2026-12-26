@@ -3,6 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { build, toCsv } = require('./plan.js');
 const list = n => Array.from({ length: n }, (_, i) => 'Cap ' + (i + 1)).join('\n');
 const points = Array.from({ length: 100 }, (_, i) => (-i / 10) + ', ' + (i / 20)).join('\n');
@@ -107,6 +108,48 @@ test('missing, malformed or duplicate inputs cannot produce a live schedule', ()
   for (const measurements of [undefined,'',points.slice(5),points + '\n1,2',points.replace('0, 0','1,'),points.replace('0, 0', 'a, b'),points.replace('0, 0','1,2,3')]) {
     assert.throws(() => build({ ...arm, measurements }), /100|line|pair/i);
   }
+});
+
+test('live names cannot hide duplicates with Unicode spelling or invisible characters', () => {
+  for (const [a, b] of [['cap', 'ＣＡＰ'], ['café', 'CAFE\u0301'], ['Maße', 'MASSE'], ['cap', 'box\u200b']]) {
+    assert.throws(() => build({ ...short, names: list(8) + '\n' + a + '\n' + b }), /twice|hidden/i);
+  }
+});
+
+test('the first real schedule gets its own seed, preserved on return or explicit replay', () => {
+  function page() {
+    const elements = {};
+    const element = () => ({ addEventListener(type, fn) { this['on' + type] = fn; },
+      append() {}, replaceChildren() {}, setAttribute() {} });
+    const document = { createElement: element, getElementById: id => elements[id] ??= element() };
+    const get = document.getElementById;
+    get('study').value = 'short';
+    get('seed').value = '1729';
+    get('example').checked = true;
+    let draws = 0;
+    const math = Object.create(Math);
+    math.random = () => ++draws / 10;
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8'),
+      { Planner: require('./plan.js'), document, window: element(), Math: math });
+    return get;
+  }
+  function real(get) {
+    get('example').checked = false;
+    get('mine').checked = true;
+    get('form').oninput();
+    get('mine').onchange();
+    return Number(get('seed').value);
+  }
+  const first = page();
+  const generated = real(first);
+  assert.equal(generated, 100000000);
+  first('example').checked = true;
+  first('example').onchange();
+  assert.equal(real(first), generated);
+  const replay = page();
+  replay('seed').value = '1729';
+  replay('seed').oninput();
+  assert.equal(real(replay), 1729);
 });
 
 test('the offline page cannot send or read results and offers accessible controls', () => {

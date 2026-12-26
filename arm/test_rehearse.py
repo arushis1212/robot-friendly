@@ -98,6 +98,15 @@ class RehearsalTests(unittest.TestCase):
                 self.assertNotEqual(code, 0)
                 self.assertIn(stage, msg)
 
+    def test_each_swing_must_approach_but_stop_short_of_dish_two(self):
+        for x, y in [(5, 200), (208, 0), (206.49, 0)]:
+            with self.subTest(x=x, y=y):
+                rows = [dict(r) for r in self.rows]
+                next(row for row in rows if row["phase"] == "out1").update(x_mm=x, y_mm=y)
+                code, msg = self.call("check", self.write("swing.csv", rows), "--tolerance-mm", 2)
+                self.assertNotEqual(code, 0)
+                self.assertIn("out1", msg)
+
     def test_repeat_requires_matching_episode_and_path(self):
         for row in self.rows:
             row["episode"] = "other"

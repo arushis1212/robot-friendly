@@ -36,6 +36,14 @@ function makeTries(plan) {
   );
 }
 
+/** Give each of 20 objects its planned turns, filling unrelated set-ups with losses. */
+function studyTries(test, plan) {
+  const perObject = test.plannedTries / 20;
+  return deepFreeze(Score.setupsOf(test).flatMap(({ id }) =>
+    makeTries({ [id]: plan[id] ?? [0, test.plannedTries] }).map((row, i) =>
+      ({ ...row, object: 'item ' + Math.floor(i / perObject) }))));
+}
+
 function statusOf(result, lineId) {
   return result.lines.find((line) => line.id === lineId).status;
 }
@@ -222,35 +230,37 @@ describe('verdict on the towel test', () => {
   });
 
   test('passes at exactly 95 percent, 40 points and 10 points', () => {
-    const result = Score.verdict(makeTries({ D: [38, 2], A: [22, 18], B: [34, 6] }), towel);
+    const result = Score.verdict(studyTries(towel, { D: [38, 2], A: [22, 18], B: [34, 6] }), towel);
     assert.deepEqual(result.lines.map((line) => line.status), ['pass', 'pass', 'pass']);
     assert.equal(result.overall, 'pass');
   });
 
   test('one win fewer fails', () => {
-    const result = Score.verdict(makeTries({ D: [37, 3], A: [22, 18], B: [34, 6] }), towel);
+    const result = Score.verdict(studyTries(towel, { D: [37, 3], A: [22, 18], B: [34, 6] }), towel);
     assert.deepEqual(result.lines.map((line) => line.status), ['fail', 'fail', 'fail']);
     assert.equal(result.overall, 'fail');
   });
 
-  test('one failed line fails the whole thing even while others wait', () => {
+  test('even a clear miss is provisional while other set-ups are missing', () => {
     const result = Score.verdict(makeTries({ D: [30, 10] }), towel);
-    assert.equal(statusOf(result, '1'), 'fail');
+    assert.equal(result.lines[0].value, 75);
+    assert.equal(statusOf(result, '1'), 'waiting');
     assert.equal(statusOf(result, '2'), 'waiting');
-    assert.equal(result.overall, 'fail');
+    assert.equal(result.overall, 'waiting');
   });
 
   test('a pass says whether the whole honest range is past the line', () => {
-    const lucky = Score.verdict(makeTries({ D: [38, 2] }), towel).lines[0];
+    const lucky = Score.verdict(studyTries(towel, { D: [38, 2] }), towel).lines[0];
     assert.equal(lucky.status, 'pass');
     assert.equal(lucky.isRangeClear, false);
-    const sure = Score.verdict(makeTries({ D: [40, 0], A: [2, 38] }), towel).lines[1];
+    const sure = Score.verdict(studyTries(towel, { D: [40, 0], A: [2, 38] }), towel).lines[1];
     assert.equal(sure.isRangeClear, true);
   });
 });
 
 describe('towel line 3: D against the better of A and B', () => {
-  const lineThree = (plan) => Score.verdict(makeTries(plan), towel).lines[2];
+  const lineThree = (plan) => Score.verdict(plan.A && plan.B && plan.D
+    ? studyTries(towel, plan) : makeTries(plan), towel).lines[2];
 
   test('uses B when B won more, and passes at exactly 10 points', () => {
     const line = lineThree({ D: [38, 2], A: [22, 18], B: [34, 6] });
@@ -305,20 +315,20 @@ describe('verdict on the handle test', () => {
   const good = { A: [52, 28], B: [64, 16], C: [56, 24], D: [79, 1], E: [72, 4, 4], F: [79, 1] };
 
   test('passes the four headline lines when results are strong', () => {
-    const result = Score.verdict(makeTries(good), handle);
+    const result = Score.verdict(studyTries(handle, good), handle);
     ['1', '2', '3', '4', '5', '6'].forEach((id) => assert.equal(statusOf(result, id), 'pass', `line ${id}`));
     assert.equal(result.overall, 'pass');
   });
 
   test('lines 5 and 6 can fail without sinking the headline', () => {
-    const result = Score.verdict(makeTries({ ...good, B: [78, 2], C: [78, 2] }), handle);
+    const result = Score.verdict(studyTries(handle, { ...good, B: [78, 2], C: [78, 2] }), handle);
     assert.equal(statusOf(result, '5'), 'fail');
     assert.equal(statusOf(result, '6'), 'fail');
     assert.equal(result.overall, 'pass');
   });
 
   test('line 2 needs the whole range above zero, not just a better score', () => {
-    const result = Score.verdict(makeTries({ ...good, A: [66, 14], E: [72, 8] }), handle);
+    const result = Score.verdict(studyTries(handle, { ...good, A: [66, 14], E: [72, 8] }), handle);
     const line = result.lines.find((l) => l.id === '2');
     assert.equal(line.value, 7.5);
     assert.ok(line.low < 0);
@@ -326,7 +336,7 @@ describe('verdict on the handle test', () => {
   });
 
   test('line 3 fails when eyes could still add 10 points', () => {
-    const result = Score.verdict(makeTries({ ...good, D: [76, 4], F: [80, 0] }), handle);
+    const result = Score.verdict(studyTries(handle, { ...good, D: [76, 4], F: [80, 0] }), handle);
     const line = result.lines.find((l) => l.id === '3');
     assert.ok(line.value < 10 && line.high > 10);
     assert.equal(line.status, 'fail');
@@ -334,7 +344,7 @@ describe('verdict on the handle test', () => {
 
   test('line 3 counts first grabs only, so a second-grab win in F is not a win there', () => {
     const plan = { ...good, D: [76, 4], F: [76, 0, 4] };
-    const line = Score.verdict(makeTries(plan), handle).lines[2];
+    const line = Score.verdict(studyTries(handle, plan), handle).lines[2];
     assert.equal(line.value, 0); // 76 of 80 against 76 of 80
     assert.equal(line.status, 'pass');
     const withSeconds = Score.compareSetups({ wins: 80, tries: 80 }, { wins: 76, tries: 80 });
@@ -349,7 +359,7 @@ describe('verdict on the handle test', () => {
   });
 
   test('line 4 counts second grabs and line 2 does not', () => {
-    const lines = Score.verdict(makeTries({ ...good, D: [76, 4], E: [60, 0, 20] }), handle).lines;
+    const lines = Score.verdict(studyTries(handle, { ...good, D: [76, 4], E: [60, 0, 20] }), handle).lines;
     assert.equal(lines[1].value, 10); // 60 of 80 against 52 of 80
     assert.equal(lines[3].value, -5); // 76 of 80 against 80 of 80
     assert.equal(lines[3].status, 'fail'); // its low end is past 10 points behind
@@ -582,10 +592,39 @@ describe('reading a complete handle trial by object', () => {
 });
 
 test('the home verdict uses lines 1 and 2 while retaining the third comparison', () => {
-  const result = Score.verdict(makeTries({ D: [38, 2], A: [22, 18], B: [38, 2] }), towel);
+  const result = Score.verdict(studyTries(towel, { D: [38, 2], A: [22, 18], B: [38, 2] }), towel);
   assert.equal(statusOf(result, '3'), 'fail');
   assert.equal(result.overall, 'pass');
   assert.deepEqual(towel.passLines.filter(l => l.headline).map(l => l.id), ['1', '2']);
+});
+
+for (const t of [towel, handle]) {
+  test(t.id + ' keeps old unmatched data readable without declaring any pass or failure', () => {
+    const full = studyTries(t, { D: [t.plannedTries, 0] });
+    assert.notEqual(Score.verdict(full, t).overall, 'waiting');
+    const rename = name => full.map(row => row.object === 'item 1' ? { ...row, object: name } : row);
+    for (const rows of [full.slice(1), [...full, full[0]], full.map(row => ({ ...row, object: 'cap' })),
+      rename(''), rename('ITEM 0'), rename('ｉｔｅｍ 0'), rename('box\u200b'),
+      [{ ...full[0], object: 'item 1' }, ...full.slice(1)]]) {
+      assert.deepEqual(Score.checkTries(rows, t), []);
+      const saved = Score.fromCsv(Score.toCsv(rows, t));
+      assert.deepEqual(saved.tries, rows);
+      const judged = Score.verdict(saved.tries, t);
+      assert.equal(judged.overall, 'waiting');
+      assert.equal(judged.paired, false);
+      assert.ok(judged.lines.every(line => line.status === 'waiting'));
+      assert.equal(judged.lines[0].value, 100);
+    }
+  });
+}
+
+test('manual entry allows exact repeats but flags hidden or ambiguous labels before recording', () => {
+  const tries = [{ object: 'Cap' }, { object: 'Maße' }];
+  assert.equal(Score.manualNameProblem(tries, 'Cap'), '');
+  assert.equal(Score.manualNameProblem(tries, 'Cap 2'), '');
+  for (const name of ['', 'cap', 'ＣＡＰ', 'MASSE', 'x\u200by']) {
+    assert.ok(Score.manualNameProblem(tries, name));
+  }
 });
 
 test('unassisted robot runs still require supervision', () => {

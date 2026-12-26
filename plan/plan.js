@@ -31,13 +31,21 @@ const Planner = (() => {
     return array;
   }
 
+  // Compare labels the same way in the planner, schedule reader and manual scores.
+  // Keep the original spelling in CSV files. Uppercasing also expands ß to SS.
+  function objectKey(name) {
+    if (typeof name !== 'string' || !name.trim() || /[\p{Cc}\p{Cf}\p{Cs}]/u.test(name)) return null;
+    return name.normalize('NFKC').toLowerCase().toUpperCase();
+  }
+
   function readNames(text, count) {
     const names = (text || '').split(/\r?\n/).map(line => line.replace(/[\s\p{Cc}]+/gu, ' ').trim()).filter(Boolean);
     if (names.length !== count) throw Error(`Enter ${count} different objects. You have ${names.length}.`);
     const seen = new Set();
     for (const [i, name] of names.entries()) {
       if (Array.from(name).length > 60) throw Error(`Shorten object ${i + 1} to 60 characters or fewer.`);
-      const key = name.normalize('NFC').toLowerCase();
+      const key = objectKey(name);
+      if (!key) throw Error('Remove hidden characters from object ' + (i + 1) + '.');
       if (seen.has(key)) throw Error(`You used “${name}” twice. Give each object a unique name.`);
       seen.add(key);
     }
@@ -122,7 +130,7 @@ const Planner = (() => {
     return [headers, ...lines].map(row => row.map(cell).join(',')).join('\r\n') + '\r\n';
   }
 
-  return { build, toCsv, studies };
+  return { build, toCsv, studies, objectKey };
 })();
 
 if (typeof module !== 'undefined') module.exports = Planner;

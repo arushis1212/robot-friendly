@@ -51,6 +51,7 @@ test('rejects wrong format, missing rows, mixed tests, wrong dice, shuffled grou
     rows.slice(0, -1).join('\n'), csv + rows[1], csv.replace('schedule', 'rehearsal'),
     csv.replace('schedule', 'sched"ule"'), csv.replace('schedule', '"schedule'),
     csv.replace('Sample 1,', 'Sample 2,'), csv.replaceAll('Sample 1,', 'sAmPlE 2,'),
+    csv.replaceAll('Sample 1,', 'ＳＡＭＰＬＥ 2,'), csv.replaceAll('Sample 1,', 'Sample\u200b 1,'),
     csv.replace('Sample 1,', 'a'.repeat(61) + ','), csv.replace('Sample 1,', ','),
     csv.replace('towel,1,', 'handle,1,'), csv.replace('towel,2,', 'towel,4,'),
     csv.replace('1729', '0'), csv.replaceAll('1729', '98765'), csv.replace('1729,1,', '1729,2,'),
@@ -97,6 +98,10 @@ test('directions name the placement, player and retry rule', () => {
       } else {
         assert.ok(text.includes('X ' + row.x) && text.includes('Y ' + row.y));
         assert.match(text, row.helper ? new RegExp('Helper ' + row.helper + '.*second') : /fixed.*one grab/i);
+        if (row.helper) {
+          assert.match(text, /one minute|60 seconds/);
+          assert.match(text, /arm (is )?stopped/);
+        }
       }
     }
   }
@@ -110,7 +115,11 @@ test('wait for every planned set-up even after refresh, and keep 80 trials a pre
     assert.match(Schedule.waiting(test, tries.slice(0,-1), file), /preview|remain/i);
     assert.match(Schedule.waiting(test, tries.slice(0,-1)), /remain/i);
     if (study === 'short') assert.match(Schedule.waiting(test, tries, file), /preview/i);
-    else assert.equal(Schedule.waiting(test, tries, file), '');
+    else {
+      assert.equal(Schedule.waiting(test, tries, file), '');
+      assert.match(Schedule.waiting(test, tries.map(r => ({ ...r, object: 'cap' }))), /preliminary.*20/i);
+      assert.match(Schedule.waiting(test, [...tries, tries[0]]), /preliminary.*20/i);
+    }
   }
 });
 
@@ -132,6 +141,8 @@ test('the page separates scheduled and manual scoring and links both offline too
   assert.match(html, /src="\.\.\/plan\/plan\.js"/);
   assert.match(html, /src="schedule\.js"/);
   assert.match(html, /Load schedule CSV/);
+  assert.match(html, /id="schedule-load"[^>]*disabled/);
+  assert.match(html, /planPicker\.addEventListener\('change'[\s\S]*panels\[test\.id\]\.update\(\);?\)[\s\S]*planButton\.disabled = false;/);
   assert.match(html, /Return to manual/);
   assert.match(html, /Schedule\.next/);
   assert.match(html, /Schedule\.waiting/);

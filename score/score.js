@@ -8,6 +8,9 @@
 (function (root) {
   'use strict';
 
+  const planner = typeof module === 'object' && module.exports
+    ? require('../plan/plan.js') : typeof Planner === 'undefined' ? null : Planner;
+
   function freezeAll(value) {
     if (value && typeof value === 'object') {
       Object.values(value).forEach(freezeAll);
@@ -26,7 +29,7 @@
    *   gap-to-best: like gap, but `better` is compared with whichever set-up
    *                in `bestOf` won the bigger share of its tries.
    * Lines marked `headline` decide the overall verdict.
-   * No line is judged until its set-ups have `plannedTries` each.
+   * No line is judged until every object has its planned tries in each set-up.
    */
   const SETTINGS = freezeAll({
     maxTries: 5000,
@@ -297,19 +300,22 @@
     return measured.high < line.rangeBelow;
   }
 
-  // The arm plan calls for paired object scores. Never infer pairs from row order.
+  // The full studies require the same 20 names in every set-up. Never infer
+  // identities from row order or silently combine two spellings of one label.
   function matchedObjects(tries, test) {
     const setups = setupsOf(test);
-    if (test.id !== 'handle' || tries.length !== setups.length * test.plannedTries) return null;
+    if (!planner || tries.length !== setups.length * test.plannedTries) return null;
     const groups = new Map();
     for (const entry of tries) {
-      if (!entry.object || !entry.object.trim()) return null;
       if (!groups.has(entry.object)) groups.set(entry.object, []);
       groups.get(entry.object).push(entry);
     }
     if (groups.size !== 20) return null;
+    const keys = new Set([...groups.keys()].map(planner.objectKey));
+    if (keys.has(null) || keys.size !== groups.size) return null;
+    const repeats = test.plannedTries / groups.size;
     const objects = [...groups.values()];
-    return objects.every((rows) => setups.every(({ id }) => tally(rows, id).tries === 4))
+    return objects.every((rows) => setups.every(({ id }) => tally(rows, id).tries === repeats))
       ? objects : null;
   }
 
@@ -327,12 +333,13 @@
       comparedWith: line.worse, isLevel: false };
   }
 
-  function judgeLine(tries, line, plannedTries, objects) {
-    const measured = objects && line.kind === 'gap' ? pairedGap(objects, line) : measureLine(tries, line);
+  function judgeLine(tries, line, test, objects) {
+    const measured = objects && test.id === 'handle' && line.kind === 'gap'
+      ? pairedGap(objects, line) : measureLine(tries, line);
     const stillNeeded = setupsInLine(line)
-      .map((setup) => ({ setup, tries: plannedTries - tally(tries, setup).tries }))
+      .map((setup) => ({ setup, tries: test.plannedTries - tally(tries, setup).tries }))
       .filter((need) => need.tries > 0);
-    if (stillNeeded.length > 0) {
+    if (!objects) {
       return { id: line.id, status: 'waiting', ...measured, stillNeeded, isRangeClear: false };
     }
     const isMet = meetsLine(line, measured);
@@ -348,11 +355,11 @@
   /** Judges every pass line. The overall answer uses only the headline lines. */
   function verdict(tries, test) {
     const objects = matchedObjects(tries, test);
-    const paired = objects !== null;
-    const lines = test.passLines.map((line) => judgeLine(tries, line, test.plannedTries, objects));
-    const statuses = lines.filter((_, i) => test.passLines[i].headline).map((line) => line.status);
-    if (statuses.includes('fail')) return { overall: 'fail', lines, paired };
-    return { overall: statuses.includes('waiting') ? 'waiting' : 'pass', lines, paired };
+    const paired = test.id === 'handle' && objects !== null;
+    const lines = test.passLines.map((line) => judgeLine(tries, line, test, objects));
+    if (!objects) return { overall: 'waiting', lines, paired };
+    const failed = lines.some((line, i) => test.passLines[i].headline && line.status === 'fail');
+    return { overall: failed ? 'fail' : 'pass', lines, paired };
   }
 
   /* ---------- words ---------- */
@@ -385,6 +392,23 @@
     if (typeof text !== 'string') return '';
     const tidy = text.replace(/[\s\p{Cc}]+/gu, ' ').trim();
     return Array.from(tidy).slice(0, SETTINGS.maxObjectName).join('').trim();
+  }
+
+  // Apply new-entry checks separately so older CSVs and browser data, even
+  // unnamed or ambiguous entries, can still be read, backed up and counted.
+  function manualNameProblem(tries, name) {
+    if (!name) return 'Enter the object name first. Use the same spelling on every try.';
+    if (!planner) return '';
+    const key = planner.objectKey(name);
+    if (!key) return 'Remove hidden characters from the object name.';
+    const existing = tries.find(row => row.object !== name && planner.objectKey(row.object) === key);
+    return existing ? 'Use the saved spelling “' + existing.object + '” or give a different object a unique name.' : '';
+  }
+
+  function provisionalText(test) {
+    if (!planner) return 'Preliminary counts only. Restore the plan folder beside score to check object names.';
+    const repeats = test.id === 'handle' ? 'four tries in each of A to F' : 'two tries in each of A to H';
+    return 'Preliminary counts only. Check for exactly 20 distinct object names with ' + repeats + ' per object.';
   }
 
   /* ---------- checking and CSV ---------- */
@@ -513,6 +537,8 @@
     rangeInWords,
     comparisonInWords,
     cleanObjectName,
+    manualNameProblem,
+    provisionalText,
     checkTries,
     splitCsv,
     fromCell,

@@ -176,7 +176,7 @@
     <h1>Score page</h1>
     <p class="quiet">Choose each set-up yourself or follow a schedule. Tap Win or Lose after each try. Results stay in this browser.</p>
     <div class="row">
-      <button type="button" class="plain" id="schedule-load">Load schedule CSV</button>
+      <button type="button" class="plain" id="schedule-load" disabled>Load schedule CSV</button>
       <input type="file" id="schedule-file" accept=".csv,text/csv" hidden>
       <p class="small quiet import-help">Use a schedule made with My objects. After refreshing, load the same file again to resume.</p>
     </div>
@@ -348,24 +348,17 @@
   function followUpText(line, judged) {
     if (judged.status === 'fail') return line.ifFails;
     if (judged.status === 'waiting') {
+      if (!judged.stillNeeded.length) return '';
       return `Still to do: ${judged.stillNeeded.map((need) => `${need.tries} in ${need.setup}`).join(', ')}.`;
     }
     return judged.isRangeClear ? '' : 'The range still crosses the target. More evidence is needed.';
   }
 
-  function overallText(test, { overall, paired }) {
-    if (overall === 'waiting' && test.id === 'handle') {
-      return 'Preliminary until all 20 named objects have four tries in each of A to F. Supervise every move.';
-    }
-    if (overall === 'waiting') {
-      return `Keep recording. Each comparison needs ${test.plannedTries} tries per set-up.`;
-    }
+  function overallText(test, { overall }) {
+    if (overall === 'waiting') return Score.provisionalText(test);
     const verdict = overall === 'pass' ? 'met the targets' : 'missed at least one target';
     if (test.id === 'towel') {
       return `This sample ${verdict} for lines 1 and 2. Line 3 is a preview only. One home cannot settle it.`;
-    }
-    if (!paired) {
-      return `Preliminary counts only. The sample ${verdict} treating tries as separate. Check for 20 named objects with four tries in each of A to F.`;
     }
     return `The paired comparison ${verdict} for lines 1 to 4. Lines 2 to 6 use 95% ranges across 20 objects. An identical gap on every object gives a zero-width range, which does not imply certainty.`;
   }
@@ -389,12 +382,12 @@
 
     function update(tries) {
       const judged = Score.verdict(tries, test);
-      const pending = window.Schedule && Schedule.waiting(test, tries, schedules.get(test.id));
+      const pending = window.Schedule && Schedule.waiting(test, tries, schedules.get(test.id), judged);
       overall.dataset.status = pending ? 'waiting' : judged.overall;
       overall.textContent = pending || overallText(test, judged);
       list.replaceChildren(...judged.lines.map((result, i) => {
         const line = test.passLines[i];
-        const preview = test.id === 'handle' ? !judged.paired : !line.headline;
+        const preview = test.id === 'towel' && !line.headline;
         const prefix = preview && result.status !== 'waiting' ? 'Preliminary. ' : '';
         const measured = [measureText(line, result), pending ? '' : followUpText(line, result)].filter(Boolean).join(' ');
         const status = pending ? 'waiting' : result.status;
@@ -527,7 +520,8 @@
     const said = make('p', { class: 'message small', role: 'status' });
 
     const manual = make('div', {}, picker.element,
-      make('label', { class: 'field', for: test.id + '-object', text: 'Object name' }), objectBox, names);
+      make('label', { class: 'field', for: test.id + '-object', text: 'Object name' }), objectBox, names,
+      make('p', { class: 'small quiet', text: 'Give each object a unique name. Use the same spelling for every try.' }));
     const progress = make('p', { class: 'progress' });
     const objectName = make('h3');
     const setupLabel = make('p');
@@ -571,8 +565,15 @@
       }
       const time = performance.now();
       if (time - lastTap < DOUBLE_TAP_MS) return;
+      const object = row ? row.object : Score.cleanObjectName(objectBox.value);
+      const problem = !plan && Score.manualNameProblem(currentTries(), object);
+      if (problem) {
+        said.textContent = problem;
+        objectBox.focus();
+        return;
+      }
       lastTap = time;
-      const entry = { setup: setup.id, object: row ? row.object : Score.cleanObjectName(objectBox.value), result };
+      const entry = { setup: setup.id, object, result };
       setTries(test.id, [...currentTries(), entry]);
       said.textContent = `Saved: ${describe(entry)}.`;
     }
@@ -764,6 +765,7 @@
     ...tests.map((test) => panels[test.id].element));
   tests.forEach((test) => panels[test.id].update());
   showTest(tests[0].id);
+  planButton.disabled = false;
 
   // Another tab with this page open may add tries. Follow it, so neither overwrites the other.
   window.addEventListener('storage', (event) => {

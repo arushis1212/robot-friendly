@@ -65,7 +65,8 @@ def check_position(phase, xyz, marks, tolerance):
         # As on the trial planner, positive Y goes away from the observer.
         if not 0 <= SOURCE_FROM_BACK - y <= BOARD_DEPTH:
             raise ValueError("swing checkpoint is off the printed board")
-        if not 2 * tolerance < x <= SPAN + tolerance or abs(z - LIFT) > tolerance:
+        if (not 2 * tolerance < x < SPAN - tolerance or
+                dist((x, y), (SPAN, 0)) >= SPAN or abs(z - LIFT) > tolerance):
             raise ValueError("expected a distinct swing toward the other dish at lift height")
     if phase == "retreat" and dist(xyz, marks["release"].xyz) <= tolerance:
         raise ValueError("no visible withdrawal after release")

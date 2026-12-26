@@ -34,8 +34,8 @@
 
   function guide() {
     if (arm()) return (plan.example ? 'Starts 1–4 are placeholders. ' : 'X is right and Y is away from you. ') +
-      'Only E and F allow a second grab after a miss. Supervise every move. Isolate power before reaching in.';
-    return 'Point the target arrow towards the far corner. For B and F use the small dish if the entire object fits inside a 33 mm circle. Otherwise use the main dish.';
+      'E and F only. Allow one minute to align with the arm stopped and a second grab after a miss. Supervise every move. Isolate power before reaching in.';
+    return 'Point the target arrow towards the far corner. For B and F use the small dish if the entire footprint fits inside a 33 mm circle. Otherwise use the main dish.';
   }
 
   function setup(row) {
@@ -164,8 +164,17 @@
   });
   $('study').onchange = () => { if ($('example').checked) generate(); };
   $('example').onchange = generate;
-  $('new').onclick = () => {
+  // Rehearsal starts with a fixed example. Draw once for a real study unless
+  // the player has already selected a seed or entered one for a replay.
+  let seedChosen = false;
+  function newSeed() {
     $('seed').value = 1 + Math.floor(Math.random() * 999999999);
+    seedChosen = true;
+  }
+  $('seed').oninput = () => { seedChosen = true; };
+  $('mine').onchange = () => { if (!seedChosen) newSeed(); };
+  $('new').onclick = () => {
+    newSeed();
     if ($('example').checked) generate();
     else invalidate();
   };
