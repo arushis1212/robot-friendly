@@ -48,5 +48,5 @@ Separate dishes fitted to the two sizes gave 96 of 96. We wanted one dish for ma
 
 - [Shared foot and comparison drops](simulated-shared-foot.csv) includes the final grid, the quick scan, the grip check and additional trials marked `support`. For the first row above, select `final` and `support`, use the three centred attachments in the main dish and exclude 16 mm starts.
 - [Earlier drops](simulated-drop-test.csv) covers the handle, first towel dish and two fitted dishes. The old towel rows called `narrow` and `wide` include balls.
-- [Recount the tables](../parts/source/test_results.py) with `python3 parts/source/test_results.py` from the repository root. [Run the model](../parts/source/drop_sim.py) with Blender. The report marks incomplete grids.
+- [Recount the tables](../parts/source/test_results.py) with `python3 parts/source/test_results.py` from the repository root. [Run the model](../parts/source/drop_sim.py) with Blender. The [rerun guide](../parts/source/rerun.md) explains how to resume missing cases.
 - The [animation script](../parts/source/make_animation.py) uses six fresh releases at friction 0.3, with a 25 × 25 mm cylinder placed 12 mm off centre at 0, 135 and 225 degrees. It plays the first 0.30 seconds at one-quarter speed and pauses between drops. These examples are separate from the tables.

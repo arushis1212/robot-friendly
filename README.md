@@ -46,6 +46,9 @@ Allow about two hours and an estimated $60 to $105 if you need to buy the machin
 
 | Start here | What you get |
 |---|---|
+| [Trial planner](plan/README.md) | Rehearse or shuffle matched trials, print a checklist and save a schedule |
+| [Arm rehearsal](arm/README.md) | Check a transfer on paper before using an arm |
+| [Compare home trials](results/analysis/README.md) | Match the objects within each home and report missing rounds |
 | [Towel test](tests/towel-test.md) | Compare fixed joystick moves with a player who can see |
 | [Handle test](tests/handle-test.md) | Try one stored grip on 20 objects with a hobby arm |
 | [Printable parts](parts/README.md) | Eleven STL files and assembly notes |

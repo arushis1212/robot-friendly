@@ -33,6 +33,8 @@ Proceed only if the stand holds at least 47 of 50 and bare objects hold 35 or fe
 
 **E and F only.** Two helpers take turns. Give the helper up to a minute to align the source object or its separate movable holder while the arm is stopped. Secure the holder and clear the area before starting the same stored move. Only after a first failure may the helper reset for a second grab. Record a first win, second win or loss as one trial.
 
+Try the [paper rehearsal](../arm/README.md) to walk through one frozen grip. Use the [trial planner](../plan/README.md) to shuffle all 480 trials once you have the measured offsets.
+
 ### Keep it fair
 
 1. Freeze the stand grip after practice with spare objects. Ask at least 20 people to nominate everyday objects. Draw until 20 qualify. Log every rejection. Each must be at most 60 g and 60 × 60 × 80 mm, with a grip point at least 25 mm narrower than the jaw opening.

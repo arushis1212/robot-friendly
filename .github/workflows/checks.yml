@@ -29,3 +29,10 @@ jobs:
           python3 parts/source/test_animation.py
       - name: Matched towel trials
         run: python3 results/analysis/test_towel_homes.py
+      - name: Trial planner
+        working-directory: plan
+        run: node --test
+      - name: Arm rehearsal and drop runner
+        run: |
+          python3 -m unittest discover -s arm
+          python3 parts/source/test_run_grid.py

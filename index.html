@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Try a simulated drop, plan a matched experiment and score your trials. Can a common foot and grip help a machine repeat the same move?">
+<title>Drop lab · Robot-friendly</title>
+<link rel="icon" href="lab/mark.svg">
+<link rel="stylesheet" href="lab/site.css">
+<script src="lab/film.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="./index.html"><img src="lab/mark.svg" width="36" height="36" alt="">Robot-friendly</a>
+    <nav aria-label="Main"><a href="#lab" aria-current="page">Drop lab</a><a href="plan/index.html">Plan</a><a href="score/index.html">Score</a><a href="https://github.com/arushis1212/robot-friendly">GitHub ↗</a></nav>
+  </div>
+</header>
+<main>
+  <section class="intro wrap" aria-labelledby="title">
+    <div class="lede">
+      <p class="kicker">Placement experiment</p>
+      <h1 id="title">Can a dish fix<br>a bad drop?</h1>
+      <p>A claw makes the same move every time. Give different objects the same round foot and a ball to grab. Can the dish bring the ball within reach?</p>
+      <a href="#lab" class="jump">Explore the simulation <span aria-hidden="true">↓</span></a>
+    </div>
+    <figure>
+      <img id="movie" width="900" height="464" src="images/slides-home-still.png" alt="A bare cylinder stays off centre on a flat surface. A second cylinder on a round foot settles near the middle of a sloped dish.">
+      <figcaption><span>12 mm off centre · simulation at ¼ speed</span>
+        <button hidden type="button" id="play">Play example</button></figcaption>
+    </figure>
+  </section>
+
+  <section id="lab" aria-labelledby="compare">
+    <div class="wrap">
+      <p class="kicker">Simulated drops</p>
+      <h2 id="compare">What changes with friction?</h2>
+      <p class="explain">Three cylinders on the same foot, dropped 4, 8 or 12 mm off centre. The base has two seconds to settle upright within 5 mm of the target.</p>
+      <div class="summary">
+        <div><strong>432 / 432</strong> landed at friction 0.2 or 0.3</div>
+        <div><strong>65 / 216</strong> landed at friction 0.45</div>
+        <div><strong>0 / 72</strong> landed from 12 mm at 0.45</div>
+      </div>
+      <p class="note">These are repeated computer cases with assumed friction. Nobody has tested a real pickup yet. <a href="https://github.com/arushis1212/robot-friendly/blob/main/results/simulated-drop-test.md">Read the method and results ↗</a></p>
+    </div>
+  </section>
+
+  <section class="wrap next" aria-labelledby="prepare">
+    <p class="kicker">From simulation to a test</p>
+    <h2 id="prepare">Plan a fair comparison</h2>
+    <div class="options">
+      <article>
+        <h3>01 &nbsp; Check the fit</h3>
+        <p>Find out whether a toy claw reaches the same spot and can carry the load before you make any parts.</p>
+        <a href="https://github.com/arushis1212/robot-friendly/blob/main/tests/towel-test.md">First evening guide ↗</a>
+      </article>
+      <article>
+        <h3>02 &nbsp; Rehearse the order</h3>
+        <p>Use sample objects to walk through a shuffled towel or arm test. No equipment needed for rehearsal.</p>
+        <a href="plan/index.html">Open trial planner →</a>
+      </article>
+      <article>
+        <h3>03 &nbsp; Count every try</h3>
+        <p>When you have a machine, record wins and losses. Keep the scores in your browser or save a CSV.</p>
+        <a href="score/index.html">Open score page →</a>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><span>Robot-friendly</span>
+  <a href="https://github.com/arushis1212/robot-friendly/tree/main/parts">Printable parts ↗</a>
+  <a href="sheets/card-dish-template.pdf">Paper dish PDF</a>
+  <a href="https://github.com/arushis1212/robot-friendly/blob/main/LICENSE.md">Licences ↗</a>
+</footer>
+</body>
+</html>

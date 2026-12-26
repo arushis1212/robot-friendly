@@ -48,6 +48,8 @@ For B and F, use the small dish if the entire footprint fits inside a 33 mm circ
 
 ### Play one round
 
+The [trial planner](../plan/README.md) can do the dice rolls, coin tosses and shuffles below. Keep its schedule alongside your scores.
+
 1. Draw ten different eligible objects at random from the [list](object-list.md). Log all exclusions. Once drawn, even an awkward object stays.
 2. Roll two dice per object. On the [placement target](../sheets/placement-target.pdf), point the arrow at the far corner. On die one, 1–2 means line 1, 3–4 line 2, 5–6 line 3. On die two, the same pairs mean 4, 8 or 12 mm respectively. Use that roll for all eight tries. On a flat floor, place the object's centre on the mark. In a dish, release it level just above the mark.
 3. Toss a coin. Heads means foot and ball first, tails means bare first. Shuffle four cards for flat or dish crossed with towel on or off. Play each once, switch the object to its other form and reshuffle.

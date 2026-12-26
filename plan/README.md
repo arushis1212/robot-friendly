@@ -1,0 +1,18 @@
+# Trial planner
+
+Open [the planner](index.html) from the downloaded project in a browser. It runs offline. **Rehearsal** lets you practise with sample names and no hardware. Its files are labelled on every row or printed page. Arm rehearsals use four placeholders without measurements.
+
+## Plan a real test
+
+1. Follow the [towel guide](../tests/towel-test.md) or [arm guide](../tests/handle-test.md) to select eligible objects. Choose **My objects** and enter one unique name per line, up to 60 characters each.
+2. Pick a shuffle seed once before testing. Keep your original lists in order. The same inputs and seed reproduce the schedule.
+3. Choose **Build schedule**. Save the CSV or print the checklist before closing the page. The planner does not save your inputs.
+4. Follow the numbered order. Use **Next try** or jump to a try number. Keep setup seconds, attachment failures, resets and notes alongside the schedule. Record actual outcomes separately on the [score page](../score/index.html) using the same object names.
+
+**Towel.** Ten objects give 80 tries. Twenty objects over two rounds give 320. Each round shuffles the objects, rolls two dice per object for the direction and distance, and flips a coin for which form goes first. Heads puts the foot and ball first. The four cards are shuffled separately for each form. All eight tries share the same start.
+
+**Arm.** Use 100 measured placements from five people, 20 consecutive rows each. Paste two columns of signed millimetres, X then Y, with a comma or tab between them. Use the target centre as zero. Right and away from you are positive. Keep your measurement sheet, since the CSV refers to its line numbers.
+
+The planner sorts placements by distance from the centre and draws one from each group of 25 for each object. Different objects may share measurements. It shuffles the 20 objects and then each object's 24 tries. Each measured start appears once in each of A through F. Helpers alternate on E and F. A second grab stays part of the same try. Supervise every arm movement.
+
+The schedule file starts with `kind,test,try,setup,object,seed`. It contains no outcomes. Only the score page creates a results file. The planner has no dependencies. Run `node --test` from this folder to check the schedule rules.

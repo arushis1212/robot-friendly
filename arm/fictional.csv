@@ -1,0 +1,14 @@
+source,episode,object,phase,seconds,x_mm,y_mm,z_mm,jaw,held
+fictional,example,spare,rest,0,-45,-56,35,open,no
+fictional,example,spare,align,3,0,0,0,open,no
+fictional,example,spare,hold,4,0,0,0,closed,yes
+fictional,example,spare,lift,6,0,0,60,closed,yes
+fictional,example,spare,out1,8,40,0,60,closed,yes
+fictional,example,spare,back1,10,0,0,60,closed,yes
+fictional,example,spare,out2,12,40,0,60,closed,yes
+fictional,example,spare,back2,14,0,0,60,closed,yes
+fictional,example,spare,arrive,19,206.49,0,60,closed,yes
+fictional,example,spare,lower,21,206.49,0,0,closed,yes
+fictional,example,spare,release,22,206.49,0,0,open,no
+fictional,example,spare,retreat,25,206.49,-56,0,open,no
+fictional,example,spare,home,31,-45,-56,35,open,no
