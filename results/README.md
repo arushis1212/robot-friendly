@@ -28,3 +28,7 @@ towel,2,D,eraser,win
 ```
 
 The set-up letters are explained in [the towel test](../tests/towel-test.md#the-eight-set-ups) and [the handle test](../tests/handle-test.md#the-six-set-ups).
+
+## Comparing home trials
+
+The [offline analysis](analysis/README.md) checks a full set of 80 matched tries for each home. Assign home numbers before play. Report missing rounds, keep checked videos separate from unchecked submissions and give each home equal weight. Keep the original files private.

@@ -60,3 +60,7 @@ Allow about two hours and an estimated $60 to $105 if you need to buy the machin
 ## How this was made
 
 The idea began with [a coffee robot](https://github.com/arushis1212/cofbot). AI agents did the research, drawings, simulation, code, judging and most of the writing. Other AI agents checked their work. No engineer has reviewed it. Please [report mistakes](https://github.com/arushis1212/robot-friendly/issues).
+
+## Reuse
+
+[MIT for code](LICENSES/MIT.txt) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for original designs and documentation. See [licences and example credit](LICENSE.md).

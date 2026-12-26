@@ -27,3 +27,5 @@ jobs:
           python3 parts/source/test_drop_report.py
           python3 parts/source/test_results.py
           python3 parts/source/test_animation.py
+      - name: Matched towel trials
+        run: python3 results/analysis/test_towel_homes.py
